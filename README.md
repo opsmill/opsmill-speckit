@@ -242,6 +242,8 @@ previous Spec Kit CLI.
   critique, tasks, then a check of the spec against the request. It commits
   after each phase. The workflow file states when a phase is repeated, and how
   often:
+  - It stops before the first phase when the working tree has uncommitted
+    changes.
   - Plan and critique are repeated while the critique verdict is `RETHINK`,
     three passes at most.
   - The whole pass is repeated while the check finds significant drift between

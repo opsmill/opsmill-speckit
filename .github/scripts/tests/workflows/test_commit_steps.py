@@ -103,6 +103,22 @@ def test_stops_before_the_first_phase_when_the_run_state_is_not_ignored(repo, wo
     )
 
 
+def test_prep_stops_before_the_first_phase_when_the_working_tree_has_changes(repo):
+    ignore_runs(repo)
+    ids = [step_id for step_id, _ in steps_of("opsmill-prep")]
+    before_first_phase = steps_of("opsmill-prep")[: ids.index("before_spec")]
+
+    clean = [run_in(repo, run).returncode for _, run in before_first_phase]
+    write(repo / "notes.txt", "unrelated work\n")
+    dirty = [run_in(repo, run) for _, run in before_first_phase]
+
+    assert clean == [0] * len(before_first_phase)
+    assert dirty[-1].returncode == 1
+    assert dirty[-1].stderr.startswith(
+        "BLOCKED: the working tree has uncommitted changes"
+    )
+
+
 @pytest.mark.parametrize("workflow", WORKFLOWS)
 def test_goes_on_when_the_run_state_is_ignored(repo, workflow):
     ignore_runs(repo)

@@ -95,7 +95,7 @@ It prints the status of the run, how many times each phase started, the last ver
 It also prints one `coverage:` line for each quality gate that ran. A line that does not say `full` reports a critique or a review of reduced coverage, with the command that installs the full one: copy that line as it is, as the first line of your summary.
 
 - **`completed`**: the spec was accepted, every task is done, every new or modified test passed locally, and a review took place.
-- **`failed`, with a `BLOCKED:` line**: the preparation reached one of its limits, or the implementation could not start. Nothing was implemented on a spec that is not ready.
+- **`failed`, with a `BLOCKED:` line**: the working tree had uncommitted changes, the preparation reached one of its limits, or the implementation could not start. Nothing was implemented on a spec that is not ready.
 - **`failed`, with an `INCOMPLETE:` line**: the implementation ended with tasks left, a test without proof of a passing run, or no review. The reason is in `opsmill-implement-report.md`.
 - **`failed`, without one of these lines**: a phase could not complete. Quote the error, and name the step.
 

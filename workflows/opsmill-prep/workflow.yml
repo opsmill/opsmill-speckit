@@ -31,6 +31,12 @@ steps:
     type: shell
     run: "git check-ignore -q .specify/workflows/runs/ || { echo 'BLOCKED: add .specify/workflows/runs/ to the .gitignore of the repo (see the opsmill-speckit README), so that the commits of the run leave out the run state' >&2; exit 1; }"
 
+  # The run stops here when the working tree holds changes, which the commit
+  # steps would add to the commits of the phases.
+  - id: clean-tree
+    type: shell
+    run: "test -z \"$(git status --porcelain)\" || { echo 'BLOCKED: the working tree has uncommitted changes' >&2; exit 1; }"
+
   # One preparation pass: spec, plan and critique, tasks, alignment check.
   # The pass is repeated while the alignment check finds that the spec drifted
   # from the request: the first pass, then two remediation passes at most.
