@@ -11,7 +11,7 @@ The preset exists so OpsMill can adapt the command body to its repo structure wi
 
 ## Install
 
-Installed by the `opsmill-sdd` bundle, which also installs the `reconcile` extension: see [Install](../../README.md#install) in the repo README.
+Installed by the `opsmill-sdd` bundle, which also installs the `reconcile` extension: see [Install](https://github.com/opsmill/opsmill-speckit#install) in the repo README.
 
 After install, `/speckit.reconcile.run` resolves to this preset's command body instead of the extension's.
 
