@@ -13,6 +13,178 @@ Before 1.5.0 there were no bundles: each tag released the extension at the
 tag's version, and the presets shared one collection version, 1.0.0 in
 `v1.1.0`, 1.1.0 in `v1.2.0` and 1.2.0 in `v1.4.0`.
 
+## [1.5.2] - 2026-12-14
+
+Fixes of the workflows, the commands and the presets, found in review of the
+upgrade of five OpsMill repositories to 1.5.1. The `opsmill` extension, the
+three workflows and both bundles now require Spec Kit 1.2.6 or later.
+
+| Bundle or component | Kind | Version | Source |
+|---|---|---|---|
+| `opsmill-sdd` | bundle | 1.0.2 | opsmill-speckit |
+| `opsmill-jira` | bundle, includes `opsmill-sdd` | 1.0.2 | opsmill-speckit |
+| `opsmill` | extension | 1.5.2 | opsmill-speckit |
+| `critique-opsmill` | preset | 1.5.1 | opsmill-speckit |
+| `jira-branch` | preset | 1.5.1 | opsmill-speckit |
+| `reconcile-opsmill` | preset | 1.5.1 | opsmill-speckit |
+| `taskstoissues-jira` | preset | 1.5.1 | opsmill-speckit |
+| `opsmill-prep` | workflow, in `opsmill-sdd` | 1.0.2 | opsmill-speckit |
+| `opsmill-implement` | workflow, in `opsmill-sdd` | 1.0.2 | opsmill-speckit |
+| `opsmill-auto` | workflow, in `opsmill-sdd` | 1.0.1 | opsmill-speckit |
+| `checkpoint` | extension | 1.0.0 | [aaronrsun/spec-kit-checkpoint](https://github.com/aaronrsun/spec-kit-checkpoint/releases/tag/v1.0.0) |
+| `critique` | extension | 1.0.0 | [arunt14/spec-kit-critique](https://github.com/arunt14/spec-kit-critique/releases/tag/v1.0.0) |
+| `reconcile` | extension | 1.3.1 | [stn1slv/spec-kit-reconcile](https://github.com/stn1slv/spec-kit-reconcile/releases/tag/v1.3.1) |
+| `git` | extension, in `opsmill-jira` | 1.0.1 | ships with Spec Kit |
+
+### opsmill-prep 1.0.2
+
+#### Fixed
+- Changes that were in the working tree before a run ended up in the commit
+  of the specify phase. The workflow now stops before the first phase, with a
+  `BLOCKED:` reason, when the working tree has uncommitted changes.
+- When the alignment check could not read the PRD that the request points
+  to, it gave the verdict `SKIPPED`, and the implementation ran on a spec that
+  was never checked. The check now reports `UNREACHABLE`, and the workflow
+  stops with a `BLOCKED:` reason.
+- A critique or an alignment phase that printed no verdict line let the spec
+  pass as ready. The workflow now stops with a `BLOCKED:` reason.
+
+#### Changed
+- Requires Spec Kit 1.2.6 or later.
+
+### opsmill-implement 1.0.2
+
+#### Fixed
+- A report that quoted `STATUS: DONE | SPEC_DIR:` before an `INCOMPLETE`
+  status line ended the run as completed. Only the last line of the report
+  counts now.
+- A report that ended with `STATUS: DONE` while `tasks.md` still had unticked
+  tasks ended the run as completed. The run now ends with `INCOMPLETE:`.
+- The spec directory was written into the source of the shell steps, so a
+  quote in the value ran as a shell command. It is passed through the
+  environment.
+- When the base commit recorded in the ledger was no longer an ancestor of
+  `HEAD`, for example after a rebase, the ledger kept the old one. It records
+  the new base commit.
+
+#### Changed
+- Requires Spec Kit 1.2.6 or later, for the `env` of shell steps.
+
+### opsmill-auto 1.0.1
+
+#### Fixed
+- The spec directory is passed from `opsmill-prep` to `opsmill-implement`
+  directly, and a branch that no run could reach is removed.
+
+#### Changed
+- Requires Spec Kit 1.2.6 or later, as `opsmill-implement` does.
+
+### opsmill 1.5.2
+
+#### Fixed
+- `/speckit.opsmill.auto` picked up the last incomplete run whatever the user
+  input, so a new request restarted the implementation of an earlier feature.
+  It picks up a run only when the input is empty or names its feature
+  directory, and only a run that ended `INCOMPLETE`.
+- The review phase checked for a clean tree with `git status`, which prints a
+  message on a clean tree too, so `code-simplifier` never ran. It uses
+  `git status --porcelain`, lets `code-simplifier` edit the files, discards
+  its staged changes and new folders, and records in the ledger whether the
+  pass ran.
+- The review phase did not run the tests again after its fixes. It does, and
+  the implementation report includes the tests that the fixes changed and the
+  lint and format status of each chunk.
+- `/speckit.opsmill.implement` copied the step name of the result into its
+  final status line, and read a report that does not exist when the run
+  stopped before the report phase.
+- The alignment check reports `UNREACHABLE` when it cannot read the PRD, and
+  writes PRD links without credentials or signed parameters.
+- The realign phase fetches the linked PRD again, so it can restore the
+  requirements of a request that is a URL. When the fetch fails, it works from
+  the findings of the alignment check alone.
+- The critique phase writes a report in `critiques/` in fallback mode too.
+- The chunk phase marks a modified test that it could not run as `MISSING`,
+  skips the tasks that an earlier chunk recorded as blocked, and leaves the
+  approval of live-stack commands to the permission settings.
+- prep, implement and auto report the plan phase that follows a remediation
+  pass, tell the user when the watch of a run restarts, quote the error of a
+  failed phase from the output of the run, and list every `BLOCKED:` and
+  `INCOMPLETE:` cause of the workflows.
+- prep says that `READY` does not mean that a critique or an alignment check
+  ran, and implement and auto describe a completed run with its deferred E2E
+  tests and the coverage of its gates.
+- The install hint names `opsmill-jira` next to `opsmill-sdd`, and the
+  commands name every Claude Code settings file that allows the tools of the
+  phases.
+- extract routes error-handling conventions to `exceptions.md` when the repo
+  has one.
+- The workflow result lists the verdicts of nested phases in run order, with
+  every pass, so the coverage line takes the mode of the last critique.
+- The workflow result quotes the end of the output of a phase that printed no
+  verdict line, and keeps the whole stop line when it quotes an input.
+
+#### Changed
+- Requires Spec Kit 1.2.6 or later.
+
+### reconcile-opsmill 1.5.1
+
+#### Changed
+- `/speckit.reconcile.run` takes the feature directory as its first argument,
+  like the reconcile extension and its hook prompt, then the scope flags, then
+  the gap report. It no longer reconciles the active feature by default.
+
+#### Fixed
+- The command edited the artifacts without approval. It asks the team to
+  approve each drift item and each constitution conflict, and writes only the
+  approved items.
+- `tasks.md` is created only when a remediation task is written. Under a
+  scope that excludes `tasks.md`, the integration test is reported instead.
+- A re-run on the same gap report duplicated its tasks and revision notes. It
+  updates the ones it wrote before, under one `## Revisions` heading.
+- Task IDs continue with the width the file uses, such as `T1000`.
+- Spec edits target the sections of the Spec Kit spec template.
+- Follow-up commands are named in the agent's own syntax, and the command no
+  longer suggests a phase-scoped `/speckit.taskstoissues` run.
+- The README lists how the preset differs from the extension's command.
+
+### jira-branch 1.5.1
+
+#### Fixed
+- Without git, the command still reports `BRANCH_NAME` and `FEATURE_NUM`.
+- The command describes the options of the git extension branch script
+  correctly.
+
+### taskstoissues-jira 1.5.1
+
+#### Fixed
+- The Epic and Team custom fields were nested under `custom_fields`, so Jira
+  ignored them. They are set directly in `additional_fields`.
+- Dependency link calls pass the cloud ID, and a failed link stops the run
+  and prints the issues to delete.
+- The nested keys of `dev/jira.yml` are checked before any Atlassian call, and
+  the `cloud` URL matches the site with or without a trailing slash.
+- The team lookup searches every page of issues instead of the 20 most
+  recent.
+- Each task keeps its indented continuation lines in the Jira description.
+- An unreadable `.specify/extensions.yml` is reported instead of skipping its
+  hooks silently, and mandatory hooks are run, not only printed.
+- The README says that a phase with no unchecked task gets no Jira issue.
+
+### critique-opsmill, jira-branch, reconcile-opsmill, taskstoissues-jira 1.5.1
+
+#### Fixed
+- The link to the install section of the repo README was relative, and did
+  not resolve once the preset was installed in a project.
+
+### opsmill-sdd 1.0.2, opsmill-jira 1.0.2
+
+#### Changed
+- `opsmill-sdd` pins `opsmill` 1.5.2, `critique-opsmill` and
+  `reconcile-opsmill` 1.5.1, `opsmill-prep` and `opsmill-implement` 1.0.2,
+  and `opsmill-auto` 1.0.1. `opsmill-jira` pins `opsmill-sdd` 1.0.2,
+  `jira-branch` and `taskstoissues-jira` 1.5.1.
+- Both require Spec Kit 1.2.6 or later.
+
 ## [1.5.1] - 2026-11-27
 
 The workflows commit in a repo that ignores `.specify/workflows/runs/`, and
