@@ -1,0 +1,25 @@
+workflows/opsmill-prep/workflow.yml
+  s_1f6dfe11dae3e2::t_37531ed0b7159f 194-201
+commands/prep-align.md
+  s_1f6dfe11dae3e2::t_37c8f2a31c37c5 34
+  s_1f6dfe11dae3e2::t_c9a1f9fa088bed 54
+  s_1f6dfe11dae3e2::t_fe1529312e5469 61,63
+README.md
+  s_1f6dfe11dae3e2::t_4fa65747e1078e 251-252
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "eaff9270b0f9db149ee3a24f48ac751312fc982d",
+  "prompts": {},
+  "sessions": {
+    "s_1f6dfe11dae3e2": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "01838f4f-e770-4418-b399-a6f4888cdbe4",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Pol Michel <polmichel29@gmail.com>"
+    }
+  }
+}
