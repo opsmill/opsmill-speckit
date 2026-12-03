@@ -70,7 +70,7 @@ lists the version of every bundle and component in each release.
 
 ## Requires
 
-- Spec Kit 1.2.4 or later. CI installs both bundles on that version for each
+- Spec Kit 1.2.6 or later. CI installs both bundles on that version for each
   pull request, and on the latest Spec Kit every week.
 - `check-prerequisites.sh` (shipped by spec-kit core; present at
   `.specify/scripts/bash/check-prerequisites.sh` in any spec-kit-initialized
@@ -175,7 +175,7 @@ In a repo that installed opsmill-speckit 1.4.1 or earlier component by component
 
 1. Remove the `review` extension if the repo has it. It does not install on
    Spec Kit 1.x: `specify extension remove review`.
-2. Upgrade the CLI to Spec Kit 1.2.4 or later, for example with
+2. Upgrade the CLI to Spec Kit 1.2.6 or later, for example with
    `uv tool install specify-cli --force`, then run
    `specify integration upgrade claude`.
 3. Remove the components of 1.4.1 or earlier that the repo has (`specify extension list` and
