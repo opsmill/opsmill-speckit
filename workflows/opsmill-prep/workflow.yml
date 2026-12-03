@@ -2,7 +2,7 @@ schema_version: "1.0"
 workflow:
   id: "opsmill-prep"
   name: "OpsMill preparation"
-  version: "1.0.1"
+  version: "1.0.2"
   author: "opsmill"
   description: "Prepares a feature for implementation: specify, plan and critique, tasks, then an alignment check against the request. Each phase is one step, and the workflow sets when a phase is repeated and how often."
 
@@ -30,6 +30,12 @@ steps:
   - id: runs-ignored
     type: shell
     run: "git check-ignore -q .specify/workflows/runs/ || { echo 'BLOCKED: add .specify/workflows/runs/ to the .gitignore of the repo (see the opsmill-speckit README), so that the commits of the run leave out the run state' >&2; exit 1; }"
+
+  # The run stops here when the working tree holds changes, which the commit
+  # steps would add to the commits of the phases.
+  - id: clean-tree
+    type: shell
+    run: "test -z \"$(git status --porcelain)\" || { echo 'BLOCKED: the working tree has uncommitted changes' >&2; exit 1; }"
 
   # One preparation pass: spec, plan and critique, tasks, alignment check.
   # The pass is repeated while the alignment check finds that the spec drifted
@@ -184,6 +190,14 @@ steps:
       - id: stop-on-drift
         type: shell
         run: "echo 'BLOCKED: the spec still drifts from the request after 2 remediation passes' >&2; exit 1"
+
+  - id: source-unreachable
+    type: if
+    condition: "{{ steps.align.output.stdout | default('') | contains('ALIGNMENT: UNREACHABLE') }}"
+    then:
+      - id: stop-on-unreachable
+        type: shell
+        run: "echo 'BLOCKED: the alignment check could not read the PRD that the request points to; put its content in the request, or give the run access to it' >&2; exit 1"
 
   # The feature directory that specify recorded for the spec.
   - id: spec_dir

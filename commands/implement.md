@@ -47,7 +47,7 @@ The command prints one line when a step starts, such as `▸ [chunk] speckit.ops
 Watch the output of the command for the lines that match this pattern, and for nothing else:
 
 ```text
-▸ \[([a-z-]+:)*(chunk|review|report)(:[0-9]+)?\]|^Status: 
+▸ \[([a-z-]+:)*(chunk|review|report)(:[0-9]+)?\]|^Status:
 ```
 
 In Claude Code, that is the `Monitor` tool on the output file of the background command, with `grep -E --line-buffered` and this pattern. Do not add words such as `error` or `failed` to the pattern: the phases write them in their own text, and each match would interrupt you for nothing.
@@ -81,13 +81,13 @@ It also prints one `coverage:` line for each quality gate that ran. A line that 
 - **`failed`, with a `BLOCKED:` line**: the run stopped before the first chunk. The spec directory lacks `spec.md`, `plan.md` or `tasks.md`, or the working tree has uncommitted changes. Tell the user what to do, for example to commit or remove the changes, then to run this command again.
 - **`failed`, without one of these lines**: a phase could not complete. Quote the error, and name the step.
 
-Then print a summary of 4 to 6 lines from `<spec-dir>/opsmill-implement-report.md`: its header, the outcome counts, the `coverage: review` line of the result, and the first suggested next step. A run that stopped before the first chunk has no report.
+Then print a summary of 4 to 6 lines from `<spec-dir>/opsmill-implement-report.md`: its header, the outcome counts, the `coverage: review` line of the result, and the first suggested next step. A run that stopped before the report phase has no report: summarize the result alone, with the step that failed and its error.
 
 **Machine-readable status line (REQUIRED).** The **final line** of your output MUST be exactly:
 
 `STATUS: <DONE|INCOMPLETE|BLOCKED> | SPEC_DIR: <absolute spec-dir path> | REVIEW: <plugin|command|fallback|none|n/a> | REASON: <short reason or n/a>`
 
-- When the result holds a `report -> STATUS: …` line, that line is your final line, unchanged.
+- When the result holds a `report -> STATUS: …` line, your final line is that line from `STATUS:` on, unchanged.
 - `STATUS: BLOCKED` — the run stopped before the report phase. `REVIEW` is `n/a`, and `REASON` quotes the `BLOCKED:` line or the error.
 
 Keep this as the literal last line, unwrapped.

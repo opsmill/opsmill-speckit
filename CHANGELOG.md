@@ -13,6 +13,85 @@ Before 1.5.0 there were no bundles: each tag released the extension at the
 tag's version, and the presets shared one collection version, 1.0.0 in
 `v1.1.0`, 1.1.0 in `v1.2.0` and 1.2.0 in `v1.4.0`.
 
+## [1.5.2] - 2026-12-03
+
+Fixes of the workflows and of the commands that start them, found in review
+of the upgrade of infrahub-mcp to 1.5.1. `opsmill-implement`, `opsmill-auto`
+and both bundles now require Spec Kit 1.2.6 or later.
+
+| Bundle or component | Kind | Version | Source |
+|---|---|---|---|
+| `opsmill-sdd` | bundle | 1.0.2 | opsmill-speckit |
+| `opsmill-jira` | bundle, includes `opsmill-sdd` | 1.0.2 | opsmill-speckit |
+| `opsmill` | extension | 1.5.2 | opsmill-speckit |
+| `critique-opsmill` | preset | 1.5.1 | opsmill-speckit |
+| `jira-branch` | preset | 1.5.1 | opsmill-speckit |
+| `reconcile-opsmill` | preset | 1.5.1 | opsmill-speckit |
+| `taskstoissues-jira` | preset | 1.5.1 | opsmill-speckit |
+| `opsmill-prep` | workflow, in `opsmill-sdd` | 1.0.2 | opsmill-speckit |
+| `opsmill-implement` | workflow, in `opsmill-sdd` | 1.0.2 | opsmill-speckit |
+| `opsmill-auto` | workflow, in `opsmill-sdd` | 1.0.1 | opsmill-speckit |
+| `checkpoint` | extension | 1.0.0 | [aaronrsun/spec-kit-checkpoint](https://github.com/aaronrsun/spec-kit-checkpoint/releases/tag/v1.0.0) |
+| `critique` | extension | 1.0.0 | [arunt14/spec-kit-critique](https://github.com/arunt14/spec-kit-critique/releases/tag/v1.0.0) |
+| `reconcile` | extension | 1.3.1 | [stn1slv/spec-kit-reconcile](https://github.com/stn1slv/spec-kit-reconcile/releases/tag/v1.3.1) |
+| `git` | extension, in `opsmill-jira` | 1.0.1 | ships with Spec Kit |
+
+### opsmill-prep 1.0.2
+
+#### Fixed
+- Changes that were in the working tree before a run ended up in the commit
+  of the specify phase. The workflow now stops before the first phase, with a
+  `BLOCKED:` reason, when the working tree has uncommitted changes.
+- When the alignment check could not read the PRD that the request points
+  to, it gave the verdict `SKIPPED`, and the implementation ran on a spec that
+  was never checked. The check now reports `UNREACHABLE`, and the workflow
+  stops with a `BLOCKED:` reason.
+
+### opsmill-implement 1.0.2
+
+#### Fixed
+- A report that quoted `STATUS: DONE | SPEC_DIR:` before an `INCOMPLETE`
+  status line ended the run as completed. Only the last line of the report
+  counts now.
+
+#### Changed
+- Requires Spec Kit 1.2.6 or later, for the `env` of shell steps.
+
+### opsmill-auto 1.0.1
+
+#### Changed
+- Requires Spec Kit 1.2.6 or later, as `opsmill-implement` does.
+
+### opsmill 1.5.2
+
+#### Fixed
+- `/speckit.opsmill.auto` picked up the last incomplete run whatever the user
+  input, so a new request restarted the implementation of an earlier feature.
+  It picks up a run only when the input is empty or names its feature
+  directory.
+- The review phase checked for a clean tree with `git status`, which prints a
+  message on a clean tree too, so `code-simplifier` never ran. It uses
+  `git status --porcelain`.
+- `/speckit.opsmill.implement` copied the step name of the result into its
+  final status line, and read a report that does not exist when the run
+  stopped before the report phase.
+- The alignment check reports `UNREACHABLE` when it cannot read the PRD.
+
+### critique-opsmill, jira-branch, reconcile-opsmill, taskstoissues-jira 1.5.1
+
+#### Fixed
+- The link to the install section of the repo README was relative, and did
+  not resolve once the preset was installed in a project.
+
+### opsmill-sdd 1.0.2, opsmill-jira 1.0.2
+
+#### Changed
+- `opsmill-sdd` pins `opsmill` 1.5.2, `critique-opsmill` and
+  `reconcile-opsmill` 1.5.1, `opsmill-prep` and `opsmill-implement` 1.0.2,
+  and `opsmill-auto` 1.0.1. `opsmill-jira` pins `opsmill-sdd` 1.0.2,
+  `jira-branch` and `taskstoissues-jira` 1.5.1.
+- Both require Spec Kit 1.2.6 or later.
+
 ## [1.5.1] - 2026-11-27
 
 The workflows commit in a repo that ignores `.specify/workflows/runs/`, and

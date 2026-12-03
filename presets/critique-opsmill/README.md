@@ -4,7 +4,7 @@ Overrides `speckit.critique.run` from the [spec-kit-critique](https://github.com
 
 ## Install
 
-Installed by the `opsmill-sdd` bundle, which also installs the `critique` extension: see [Install](../../README.md#install) in the repo README.
+Installed by the `opsmill-sdd` bundle, which also installs the `critique` extension: see [Install](https://github.com/opsmill/opsmill-speckit#install) in the repo README.
 
 ## License
 

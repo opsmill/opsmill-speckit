@@ -30,13 +30,13 @@ If it fails, stop and tell the user to install the bundle: `specify bundle insta
 
 The workflow takes the user input as its `spec` input, verbatim.
 
-**Pick up a run that the implementation left incomplete.** First run `python3 .specify/extensions/opsmill/scripts/python/workflow_result.py`. When it reports a run that ended `failed` with an `INCOMPLETE:` line, and `.specify/feature.json` points to a feature directory that holds `spec.md`, `plan.md` and `tasks.md`, the preparation of that feature is done. Do not start `opsmill-auto` again, and do not use `specify workflow resume`: it restarts at the step that failed, the final check, and runs no chunk. Start the implementation again on that directory instead, as a background shell command, then follow it and report it as described in steps 3 and 4:
+**Pick up a run that the implementation left incomplete**, only when the user input is empty or names the feature directory recorded in `.specify/feature.json`. Any other user input is a new request: skip to "Otherwise, start a new run", even when an earlier run is incomplete. First run `python3 .specify/extensions/opsmill/scripts/python/workflow_result.py`. When it reports a run that ended `failed` with an `INCOMPLETE:` line, and `.specify/feature.json` points to a feature directory that holds `spec.md`, `plan.md` and `tasks.md`, the preparation of that feature is done. Do not start `opsmill-auto` again, and do not use `specify workflow resume`: it restarts at the step that failed, the final check, and runs no chunk. Start the implementation again on that directory instead, as a background shell command, then follow it and report it as described in steps 3 and 4:
 
 ```bash
 specify workflow run opsmill-implement -i "spec_dir=<feature directory>"
 ```
 
-Otherwise, start a new run:
+Otherwise, start a new run. When the user input is empty, stop and ask the user to describe the feature, or to give the URL of the ticket or PRD.
 
 1. Write the user input, verbatim, to a file **outside the repository**: in your scratchpad directory when you have one, otherwise in the system temporary directory. The workflow commits after each phase, and a file inside the repository would end up in those commits.
 2. Start the workflow from the repository root, with the path of that file:
@@ -56,7 +56,7 @@ The command prints one line when a step starts, such as `▸ [plan] speckit.plan
 Watch the output of the command for the lines that match this pattern, and for nothing else:
 
 ```text
-▸ \[([a-z-]+:)*(specify|realign|plan|replan|critique|tasks|align|chunk|review|report)(:[0-9]+)?\]|^Status: 
+▸ \[([a-z-]+:)*(specify|realign|plan|replan|critique|tasks|align|chunk|review|report)(:[0-9]+)?\]|^Status:
 ```
 
 In Claude Code, that is the `Monitor` tool on the output file of the background command, with `grep -E --line-buffered` and this pattern. Do not add words such as `error` or `failed` to the pattern: the phases write them in their own text, and each match would interrupt you for nothing.
@@ -95,7 +95,7 @@ It prints the status of the run, how many times each phase started, the last ver
 It also prints one `coverage:` line for each quality gate that ran. A line that does not say `full` reports a critique or a review of reduced coverage, with the command that installs the full one: copy that line as it is, as the first line of your summary.
 
 - **`completed`**: the spec was accepted, every task is done, every new or modified test passed locally, and a review took place.
-- **`failed`, with a `BLOCKED:` line**: the preparation reached one of its limits, or the implementation could not start. Nothing was implemented on a spec that is not ready.
+- **`failed`, with a `BLOCKED:` line**: the working tree had uncommitted changes, the preparation reached one of its limits, or the implementation could not start. Nothing was implemented on a spec that is not ready.
 - **`failed`, with an `INCOMPLETE:` line**: the implementation ended with tasks left, a test without proof of a passing run, or no review. The reason is in `opsmill-implement-report.md`.
 - **`failed`, without one of these lines**: a phase could not complete. Quote the error, and name the step.
 
@@ -108,4 +108,4 @@ Then give a brief summary, from that result and from the files of the feature di
 - **Coverage of the quality gates (REQUIRED).** The `coverage:` lines of the result, as they are. A line that does not say `full` leads the summary: a degraded run must never read as a fully-gated one.
 - The notable decisions that the phases made autonomously, as the reports record them
 
-Do **not** retry a run that stopped (the next call of this command picks it up, as step 2 describes), open a pull request, push, run extraction, or start a new feature. The user takes it from there: extraction (`/speckit.opsmill.extract`) is a manual follow-up, so that the user can read the implementation report first.
+Do **not** retry a run that stopped (a call of this command without input, or with the feature directory, picks it up, as step 2 describes), open a pull request, push, run extraction, or start a new feature. The user takes it from there: extraction (`/speckit.opsmill.extract`) is a manual follow-up, so that the user can read the implementation report first.
