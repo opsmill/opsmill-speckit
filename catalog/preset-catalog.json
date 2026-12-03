@@ -1,18 +1,18 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-11-06T14:13:38Z",
+  "updated_at": "2026-12-03T14:52:29Z",
   "catalog_url": "https://raw.githubusercontent.com/opsmill/opsmill-speckit/main/catalog/preset-catalog.json",
   "presets": {
     "critique-opsmill": {
       "id": "critique-opsmill",
       "name": "Critique (OpsMill)",
-      "version": "1.5.0",
+      "version": "1.5.1",
       "description": "Override speckit.critique.run (arunt14/spec-kit-critique extension) with its script path fixed.",
       "author": "opsmill",
       "repository": "https://github.com/opsmill/opsmill-speckit",
       "license": "MIT",
-      "download_url": "https://github.com/opsmill/opsmill-speckit/releases/download/v1.5.0/critique-opsmill-1.5.0.zip",
-      "sha256": "74ef47fad368ee8571a42958a067296b6fcd8a09a1043a60976b2f4c41be6db0",
+      "download_url": "https://github.com/opsmill/opsmill-speckit/releases/download/v1.5.2/critique-opsmill-1.5.1.zip",
+      "sha256": "a619dde1a69ef80944691efc03a6255019b8c6fcd9419a8635558b6a019b0f8b",
       "requires": {
         "speckit_version": ">=1.2.4"
       },
@@ -25,18 +25,31 @@
         "review",
         "planning",
         "opsmill"
-      ]
+      ],
+      "releases": {
+        "1.5.0": {
+          "download_url": "https://github.com/opsmill/opsmill-speckit/releases/download/v1.5.0/critique-opsmill-1.5.0.zip",
+          "sha256": "74ef47fad368ee8571a42958a067296b6fcd8a09a1043a60976b2f4c41be6db0",
+          "requires": {
+            "speckit_version": ">=1.2.4"
+          },
+          "provides": {
+            "commands": 1,
+            "templates": 0
+          }
+        }
+      }
     },
     "jira-branch": {
       "id": "jira-branch",
       "name": "Jira branch",
-      "version": "1.5.0",
+      "version": "1.5.1",
       "description": "Override speckit.git.feature so that a feature branch is created only with a Jira or JPD ticket reference, as <short-name>-<ticket-id>.",
       "author": "opsmill",
       "repository": "https://github.com/opsmill/opsmill-speckit",
       "license": "Apache-2.0",
-      "download_url": "https://github.com/opsmill/opsmill-speckit/releases/download/v1.5.0/jira-branch-1.5.0.zip",
-      "sha256": "03639bf29ccc02c71ac93eba7a1a9287110f6e0c5904efcb4c31f1b8071ce804",
+      "download_url": "https://github.com/opsmill/opsmill-speckit/releases/download/v1.5.2/jira-branch-1.5.1.zip",
+      "sha256": "149c0123e3fd802066fa93a56d3315c89ec096af21b7214c1193dcfabb275359",
       "requires": {
         "speckit_version": ">=1.2.4"
       },
@@ -49,18 +62,31 @@
         "branching",
         "git",
         "opsmill"
-      ]
+      ],
+      "releases": {
+        "1.5.0": {
+          "download_url": "https://github.com/opsmill/opsmill-speckit/releases/download/v1.5.0/jira-branch-1.5.0.zip",
+          "sha256": "03639bf29ccc02c71ac93eba7a1a9287110f6e0c5904efcb4c31f1b8071ce804",
+          "requires": {
+            "speckit_version": ">=1.2.4"
+          },
+          "provides": {
+            "commands": 1,
+            "templates": 0
+          }
+        }
+      }
     },
     "reconcile-opsmill": {
       "id": "reconcile-opsmill",
       "name": "Reconcile (OpsMill)",
-      "version": "1.5.0",
+      "version": "1.5.1",
       "description": "Override speckit.reconcile.run (stn1slv/spec-kit-reconcile extension) with the OpsMill-maintained command body.",
       "author": "opsmill",
       "repository": "https://github.com/opsmill/opsmill-speckit",
       "license": "MIT",
-      "download_url": "https://github.com/opsmill/opsmill-speckit/releases/download/v1.5.0/reconcile-opsmill-1.5.0.zip",
-      "sha256": "addb84a0032e06f5196b21b96b5afd834d5f6e6096b5b851eeaf7a1d5dbb3c73",
+      "download_url": "https://github.com/opsmill/opsmill-speckit/releases/download/v1.5.2/reconcile-opsmill-1.5.1.zip",
+      "sha256": "ccdbccb8395dce14aa3e269a585baa6db9a710f1cabd3c7a483aa55bf1ff775d",
       "requires": {
         "speckit_version": ">=1.2.4"
       },
@@ -74,18 +100,31 @@
         "remediation",
         "workflow",
         "opsmill"
-      ]
+      ],
+      "releases": {
+        "1.5.0": {
+          "download_url": "https://github.com/opsmill/opsmill-speckit/releases/download/v1.5.0/reconcile-opsmill-1.5.0.zip",
+          "sha256": "addb84a0032e06f5196b21b96b5afd834d5f6e6096b5b851eeaf7a1d5dbb3c73",
+          "requires": {
+            "speckit_version": ">=1.2.4"
+          },
+          "provides": {
+            "commands": 1,
+            "templates": 0
+          }
+        }
+      }
     },
     "taskstoissues-jira": {
       "id": "taskstoissues-jira",
       "name": "Tasks-to-Issues (Jira)",
-      "version": "1.5.0",
+      "version": "1.5.1",
       "description": "Override speckit.taskstoissues to fan tasks.md out into Jira issues under a single Epic (one issue per phase) via the Atlassian MCP.",
       "author": "opsmill",
       "repository": "https://github.com/opsmill/opsmill-speckit",
       "license": "Apache-2.0",
-      "download_url": "https://github.com/opsmill/opsmill-speckit/releases/download/v1.5.0/taskstoissues-jira-1.5.0.zip",
-      "sha256": "6d1cfb1489fdf5ff8c59a000f492c94e722a7ba72ddb6fdadcfdac8619216653",
+      "download_url": "https://github.com/opsmill/opsmill-speckit/releases/download/v1.5.2/taskstoissues-jira-1.5.1.zip",
+      "sha256": "4eef8b9305a9e6cbc7342cdfa615d6d4ba65e37d88bf0f6459be8ea78984304b",
       "requires": {
         "speckit_version": ">=1.2.4"
       },
@@ -99,7 +138,20 @@
         "atlassian",
         "workflow",
         "opsmill"
-      ]
+      ],
+      "releases": {
+        "1.5.0": {
+          "download_url": "https://github.com/opsmill/opsmill-speckit/releases/download/v1.5.0/taskstoissues-jira-1.5.0.zip",
+          "sha256": "6d1cfb1489fdf5ff8c59a000f492c94e722a7ba72ddb6fdadcfdac8619216653",
+          "requires": {
+            "speckit_version": ">=1.2.4"
+          },
+          "provides": {
+            "commands": 1,
+            "templates": 0
+          }
+        }
+      }
     }
   }
 }
