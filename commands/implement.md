@@ -47,7 +47,7 @@ The command prints one line when a step starts, such as `▸ [chunk] speckit.ops
 Watch the output of the command for the lines that match this pattern, and for nothing else:
 
 ```text
-▸ \[([a-z-]+:)*(chunk|review|report)(:[0-9]+)?\]|^Status: 
+▸ \[([a-z-]+:)*(chunk|review|report)(:[0-9]+)?\]|^Status:
 ```
 
 In Claude Code, that is the `Monitor` tool on the output file of the background command, with `grep -E --line-buffered` and this pattern. Do not add words such as `error` or `failed` to the pattern: the phases write them in their own text, and each match would interrupt you for nothing.
