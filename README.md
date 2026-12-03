@@ -248,7 +248,8 @@ previous Spec Kit CLI.
     three passes at most.
   - The whole pass is repeated while the check finds significant drift between
     the spec and the request, with two remediation passes at most.
-  - At a limit, the run stops with an error.
+  - At a limit, the run stops with an error. It also stops when the check
+    cannot read the PRD that the request points to.
 - `opsmill-implement` implements a spec directory in one step per phase: one
   step per chunk of `tasks.md`, each in its own agent process, then one review
   and one report.
