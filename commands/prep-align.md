@@ -31,7 +31,7 @@ The check is **only meaningful when the request is a substantive PRD**, inline o
 ### 2. Resolve the source PRD
 
 - For each URL in the request, fetch its content with the harness's web fetch tool (in Claude Code: `WebFetch`) and extract the requirement-bearing sections.
-- If a URL cannot be read (no web fetch tool, auth required, 404, network error), record that and fall back to the PRD content in the request itself. If neither is usable, the verdict is `SKIPPED`: write `alignment-check.md` with `⚠️ SKIPPED — source PRD unreachable`.
+- If a URL cannot be read (no web fetch tool, auth required, 404, network error), record that and fall back to the PRD content in the request itself. If neither is usable, the verdict is `UNREACHABLE`: write `alignment-check.md` with `🛑 UNREACHABLE` and the URLs that could not be read. The workflow then stops: the spec cannot be checked against a PRD that nobody read.
 - Concatenate the fetched and inline PRD content into a single source PRD.
 
 ### 3. Compare the source PRD to `spec.md`
@@ -51,13 +51,13 @@ Cosmetic, structural, or expansion-of-detail differences are **not** drift. The 
 Write `alignment-check.md` in the feature directory, replacing an earlier one, with:
 
 1. **Source** — the URL(s) or the inline request used as the source PRD.
-2. **Verdict** — one of `✅ ALIGNED`, `⚠️ MINOR DRIFT`, `🛑 SIGNIFICANT DRIFT`, or `⚠️ SKIPPED` with its reason.
+2. **Verdict** — one of `✅ ALIGNED`, `⚠️ MINOR DRIFT`, `🛑 SIGNIFICANT DRIFT`, `🛑 UNREACHABLE`, or `⚠️ SKIPPED` with its reason.
 3. **Findings** — a table of `Severity | Category (missing / added / changed / dropped / contradicted) | PRD reference | Spec reference | Description`.
 
 Do **not** correct the spec yourself. The workflow runs a remediation pass after a `SIGNIFICANT_DRIFT` verdict, two passes at most, and stops with an error when the drift remains.
 
 **Verdict line (REQUIRED).** The **final line** of your output MUST be exactly, unwrapped:
 
-`ALIGNMENT: <ALIGNED|MINOR_DRIFT|SIGNIFICANT_DRIFT|SKIPPED>`
+`ALIGNMENT: <ALIGNED|MINOR_DRIFT|SIGNIFICANT_DRIFT|UNREACHABLE|SKIPPED>`
 
-The workflow reads this line to decide whether to run a remediation pass. Write the two words `ALIGNMENT: SIGNIFICANT_DRIFT` nowhere else in your output.
+The workflow reads this line to decide whether to run a remediation pass, or to stop. Write the words `ALIGNMENT: SIGNIFICANT_DRIFT` and `ALIGNMENT: UNREACHABLE` nowhere else in your output.

@@ -191,6 +191,14 @@ steps:
         type: shell
         run: "echo 'BLOCKED: the spec still drifts from the request after 2 remediation passes' >&2; exit 1"
 
+  - id: source-unreachable
+    type: if
+    condition: "{{ steps.align.output.stdout | default('') | contains('ALIGNMENT: UNREACHABLE') }}"
+    then:
+      - id: stop-on-unreachable
+        type: shell
+        run: "echo 'BLOCKED: the alignment check could not read the PRD that the request points to; put its content in the request, or give the run access to it' >&2; exit 1"
+
   # The feature directory that specify recorded for the spec.
   - id: spec_dir
     type: shell
