@@ -87,7 +87,7 @@ Then print a summary of 4 to 6 lines from `<spec-dir>/opsmill-implement-report.m
 
 `STATUS: <DONE|INCOMPLETE|BLOCKED> | SPEC_DIR: <absolute spec-dir path> | REVIEW: <plugin|command|fallback|none|n/a> | REASON: <short reason or n/a>`
 
-- When the result holds a `report -> STATUS: …` line, that line is your final line, unchanged.
+- When the result holds a `report -> STATUS: …` line, your final line is that line from `STATUS:` on, unchanged.
 - `STATUS: BLOCKED` — the run stopped before the report phase. `REVIEW` is `n/a`, and `REASON` quotes the `BLOCKED:` line or the error.
 
 Keep this as the literal last line, unwrapped.
