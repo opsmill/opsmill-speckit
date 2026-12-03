@@ -1,0 +1,28 @@
+commands/prep.md
+  s_1f6dfe11dae3e2::t_17ea1ca3351839 87
+commands/auto.md
+  s_1f6dfe11dae3e2::t_112f6989e5ecba 98
+README.md
+  s_1f6dfe11dae3e2::t_d7a9f95c023205 245-246
+workflows/opsmill-prep/workflow.yml
+  s_1f6dfe11dae3e2::t_c0d2f1084d7109 34-39
+.github/scripts/tests/workflows/test_commit_steps.py
+  s_1f6dfe11dae3e2::t_ec0cf9b1875aec 106-119
+  s_1f6dfe11dae3e2::t_269c47cf8a9caf 120-121
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "f9c71f5ea55642b692bc560fa92f4dfc115b4359",
+  "prompts": {},
+  "sessions": {
+    "s_1f6dfe11dae3e2": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "01838f4f-e770-4418-b399-a6f4888cdbe4",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Pol Michel <polmichel29@gmail.com>"
+    }
+  }
+}
