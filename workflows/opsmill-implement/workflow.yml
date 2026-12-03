@@ -7,7 +7,7 @@ workflow:
   description: "Implements the tasks of a spec directory chunk by chunk, reviews the result, then writes a report. Each phase is one step, and the workflow sets when the chunk step is repeated and how often."
 
 requires:
-  speckit_version: ">=1.2.4"
+  speckit_version: ">=1.2.6"
   integrations:
     any:
       - "claude"
@@ -109,14 +109,16 @@ steps:
     run: "git add -A && (git diff --cached --quiet || git commit -q -m 'report: implementation and review report')"
 
   # The run stops here, with an error, when tasks are left, when a test has no
-  # proof of a passing run, or when no review took place.
+  # proof of a passing run, or when no review took place. Only the last line
+  # of the report counts: its text may quote a status.
   - id: not-done
-    type: if
-    condition: "{{ not (steps.report.output.stdout | contains('STATUS: DONE | SPEC_DIR:')) }}"
-    then:
-      - id: stop-on-incomplete
-        type: shell
-        run: "echo 'INCOMPLETE: the implementation did not end with STATUS: DONE; see opsmill-implement-report.md in the spec directory' >&2; exit 1"
+    type: shell
+    env:
+      REPORT: "{{ steps.report.output.stdout }}"
+    run: >-
+      printf '%s\n' "$REPORT" | awk 'NF { last = $0 } END { print last }'
+      | grep -q '^STATUS: DONE | SPEC_DIR: '
+      || { echo 'INCOMPLETE: the implementation did not end with STATUS: DONE; see opsmill-implement-report.md in the spec directory' >&2; exit 1; }
 
 outputs:
   # Reached only when every task is done, every new test passed, and a review
