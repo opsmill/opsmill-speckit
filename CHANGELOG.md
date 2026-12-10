@@ -13,7 +13,7 @@ Before 1.5.0 there were no bundles: each tag released the extension at the
 tag's version, and the presets shared one collection version, 1.0.0 in
 `v1.1.0`, 1.1.0 in `v1.2.0` and 1.2.0 in `v1.4.0`.
 
-## [1.5.2] - 2026-12-03
+## [1.5.2] - 2026-12-10
 
 Fixes of the workflows and of the commands that start them, found in review
 of the upgrade of infrahub-mcp to 1.5.1. `opsmill-implement`, `opsmill-auto`
