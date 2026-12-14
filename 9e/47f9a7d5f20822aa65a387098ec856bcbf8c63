@@ -1,0 +1,30 @@
+presets/critique-opsmill/README.md
+  s_1f6dfe11dae3e2::t_c344edd938a96f 7
+presets/jira-branch/README.md
+  s_1f6dfe11dae3e2::t_2fb91c447a5e91 9
+presets/reconcile-opsmill/README.md
+  s_1f6dfe11dae3e2::t_39f6bdb2d0584f 14
+presets/taskstoissues-jira/README.md
+  s_1f6dfe11dae3e2::t_98a855068951eb 7
+commands/auto.md
+  s_1f6dfe11dae3e2::t_4bdcb105026838 98
+  s_1f6dfe11dae3e2::t_3cc9a5e1af8e88 111
+commands/prep.md
+  s_1f6dfe11dae3e2::t_9dc6170c74d391 87,105
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "9e47f9a7d5f20822aa65a387098ec856bcbf8c63",
+  "prompts": {},
+  "sessions": {
+    "s_1f6dfe11dae3e2": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "01838f4f-e770-4418-b399-a6f4888cdbe4",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Pol Michel <polmichel29@gmail.com>"
+    }
+  }
+}

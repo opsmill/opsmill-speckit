@@ -1,0 +1,19 @@
+workflows/opsmill-prep/workflow.yml
+  s_1f6dfe11dae3e2::t_15fb773e148bbb 10,142-150,185-193
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a49d188f0f6565098a17764bfa07d6026f7a792f",
+  "prompts": {},
+  "sessions": {
+    "s_1f6dfe11dae3e2": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "01838f4f-e770-4418-b399-a6f4888cdbe4",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Pol Michel <polmichel29@gmail.com>"
+    }
+  }
+}
