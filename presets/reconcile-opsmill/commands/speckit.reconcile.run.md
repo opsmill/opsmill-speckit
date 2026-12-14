@@ -90,11 +90,17 @@ For each normalized item, verify it does not conflict with any MUST-level constr
 
 ---
 
-## Step 2: Clarify (Exactly Once; Max 5 Questions)
+## Step 2: Approve and Clarify (Exactly Once; Max 5 Questions)
 
-If the gap report is ambiguous (e.g., "the button doesn't work" without saying which button), ask targeted questions.
+Ask all questions in one round and **wait for answers**. No artifact is edited before the answers arrive.
 
-Use this format and **wait for answers**:
+**Approval (always asked)**: List the normalized drift items from Step 1, numbered, and ask which ones the team approves recording in the artifacts: for a behavior change, that the shipped behavior is now intended; for missing work, that the gap should be recorded and remediation tasks added. Ask this even when the gap report says the change was approved, because the answer is the record of the decision. An item the answer does not approve is **withheld**: write it nowhere, and list it under Outstanding Decisions in the Sync Impact Report.
+
+**CRITICAL conflicts (always asked)**: Each 🔴 CONSTITUTION CONFLICT from Step 0.2 / Step 1 becomes a question with the options to drop the item, amend it, or amend the conflicting constraint. Never resolve a conflict with a default.
+
+**Ambiguity (when needed)**: If the gap report is ambiguous (e.g., "the button doesn't work" without saying which button), add targeted questions.
+
+Use this format for each question other than the approval list:
 
 ```markdown
 ## Question [N]: [Topic]
@@ -106,9 +112,10 @@ Use this format and **wait for answers**:
 ```
 
 **Rules:**
-- Max 5 questions.
-- Max 3 unresolved `NEEDS CLARIFICATION` markers in output — beyond that, pick reasonable defaults and note them in the Sync Impact Report.
-- Proceed with reasonable defaults if questions aren't strictly necessary.
+- Max 5 questions besides the approval list.
+- Max 3 unresolved `NEEDS CLARIFICATION` markers in output — beyond that, pick reasonable defaults for ambiguity questions and note them in the Sync Impact Report.
+- Defaults apply only to ambiguity questions. Approval and CRITICAL conflicts are never defaulted: if they stay unanswered, edit nothing.
+- Steps 3 and 4 cover only the approved items.
 
 ---
 
@@ -188,7 +195,7 @@ Output the final report:
 [T046 and T047 omit `[P]` — the router change and its integration test depend on the wiring above them.]
 
 ## Outstanding Decisions
-[List any `NEEDS CLARIFICATION` items or "None"]
+[List any withheld (not approved) drift items and any `NEEDS CLARIFICATION` items, or "None"]
 
 ## Next Step
 [Recommend based on what changed:]
@@ -202,6 +209,7 @@ Output the final report:
 
 ## Done Criteria
 - Gap report parsed and categorized.
+- Drift items approved by the team in Step 2; items not approved are withheld and reported.
 - Remediation items checked against constitution / `dev/guidelines/` / `dev/adr/` MUSTs, with any CRITICAL conflict resolved before edits.
 - Feature's own `spec.md` and `plan.md` surgically updated.
 - `tasks.md` updated with incremented `T###` IDs and exact file paths.
