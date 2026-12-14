@@ -132,9 +132,10 @@ You **MUST** consider the user input before proceeding (if not empty).
    - `additional_fields`:
      - `assignee`: `{ accountId: <resolved accountId> }`
      - `labels`: `labels_default` (from `dev/jira.yml`) + `US<story>` if the phase has a `story` value
-     - `custom_fields`:
-       - `<custom_fields.epic_link>`: `<Epic key from step 4>` (e.g. `customfield_10014: "IFC-2521"`)
-       - `<custom_fields.team>`: the bare UUID string resolved in step 6 (e.g. `customfield_10001: "079e72e1-..."`). Never send the object form `{"id": "<uuid>"}` and never send `team.name`.
+     - `<custom_fields.epic_link>`: `<Epic key from step 4>` (e.g. `customfield_10014: "IFC-2521"`)
+     - `<custom_fields.team>`: the bare UUID string resolved in step 6 (e.g. `customfield_10001: "079e72e1-..."`). Never send the object form `{"id": "<uuid>"}` and never send `team.name`.
+
+     Put each `customfield_*` key directly in `additional_fields`, next to `assignee` and `labels`, not under a `custom_fields` key.
 
    Record `phase_number -> issueKey` in an in-memory map.
 
