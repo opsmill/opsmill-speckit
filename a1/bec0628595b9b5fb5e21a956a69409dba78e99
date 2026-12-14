@@ -1,0 +1,21 @@
+commands/prep.md
+  s_1f6dfe11dae3e2::t_45cad424f70c74 88,106
+commands/auto.md
+  s_1f6dfe11dae3e2::t_7886d97bbf194e 99
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a1bec0628595b9b5fb5e21a956a69409dba78e99",
+  "prompts": {},
+  "sessions": {
+    "s_1f6dfe11dae3e2": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "01838f4f-e770-4418-b399-a6f4888cdbe4",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Pol Michel <polmichel29@gmail.com>"
+    }
+  }
+}
