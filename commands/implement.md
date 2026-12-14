@@ -77,7 +77,7 @@ It prints the status of the run, how many chunks started, the `STATUS:` line of 
 It also prints one `coverage:` line for each quality gate that ran. A line that does not say `full` reports a critique or a review of reduced coverage, with the command that installs the full one: copy that line as it is, as the first line of your summary.
 
 - **`completed`**: every task is done, every new or modified test passed locally, and a review took place.
-- **`failed`, with an `INCOMPLETE:` line**: the report phase ended with `STATUS: INCOMPLETE`. Tasks are left, a test has no proof of a passing run, or no review took place.
+- **`failed`, with an `INCOMPLETE:` line**: the report phase ended with `STATUS: INCOMPLETE`: tasks are left, a test has no proof of a passing run, or no review took place. Or the report phase ended with `STATUS: DONE` while `tasks.md` still has unticked tasks.
 - **`failed`, with a `BLOCKED:` line**: the run stopped before the first chunk. The spec directory lacks `spec.md`, `plan.md` or `tasks.md`, or the working tree has uncommitted changes. Tell the user what to do, for example to commit or remove the changes, then to run this command again.
 - **`failed`, without one of these lines**: a phase could not complete. Name the step and quote the error. The result gives only an exit code for an agent phase, such as `Command exited with code 1`: read the end of the output file of the background command, above the `Status:` line, and quote the error that the phase printed there.
 
@@ -87,7 +87,7 @@ Then print a summary of 4 to 6 lines from `<spec-dir>/opsmill-implement-report.m
 
 `STATUS: <DONE|INCOMPLETE|BLOCKED> | SPEC_DIR: <absolute spec-dir path> | REVIEW: <plugin|command|fallback|none|n/a> | REASON: <short reason or n/a>`
 
-- When the result holds a `report -> STATUS: …` line, your final line is that line from `STATUS:` on, unchanged.
+- When the result holds a `report -> STATUS: …` line, your final line is that line from `STATUS:` on, unchanged. When the result also holds an `INCOMPLETE:` line and the report line says `DONE`, replace `DONE` with `INCOMPLETE` and put that `INCOMPLETE:` line in `REASON`.
 - `STATUS: BLOCKED` — the run stopped before the report phase. `REVIEW` is `n/a`, and `REASON` quotes the `BLOCKED:` line or the error.
 
 Keep this as the literal last line, unwrapped.
