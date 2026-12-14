@@ -35,7 +35,7 @@ A missing reviewer does not stop this phase. It lowers assurance, and the report
 
 **`REVIEW_MODE: plugin`.** Dispatch five `pr-review-toolkit` agents in parallel, each in a clean context: `code-reviewer`, `pr-test-analyzer`, `silent-failure-hunter`, `type-design-analyzer` and `comment-analyzer`. Brief each one with the repository root, the diff range, `spec.md` and `tasks.md`, and the project context files that exist (`AGENTS.md`, `CLAUDE.md`, `CONTEXT.md`, the constitution). Ask each for **findings only**, without editing any file: a severity (`high` / `medium` / `low`), the file, the line where known, and a one-line summary.
 
-Once all five have returned, run `code-simplifier` alone, with the same briefing. It is built to edit code rather than report, so its edits are never kept:
+Once all five have returned, run `code-simplifier` alone, with the same context (the repository root, the diff range, `spec.md`, `tasks.md` and the project context files), but not the "findings only" instruction: tell it to simplify the changed code by editing the files. It is built to edit code rather than report, so its edits become findings and are never kept:
 
 - `git status --porcelain` does not list the workflow's run folder, `.specify/workflows/runs/`: the workflow stops before the first phase when the repo's `.gitignore` does not ignore it. Never delete that folder: it holds the state of the current run.
 - Before it runs, check that the working tree is clean (that `git status --porcelain` prints nothing). If it is not, skip `code-simplifier` and record that.
