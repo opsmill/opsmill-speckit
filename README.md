@@ -312,6 +312,28 @@ verdicts of the critique and of the alignment check. `specify workflow status <r
 The repo's `.gitignore` must ignore that folder (see
 [Install](#3-ignore-the-run-state-of-the-workflows)).
 
+### Live view
+
+While `prep`, `implement` or `auto` runs, the command that started it draws
+the feature as a graph: the phases of `opsmill-prep` and `opsmill-implement`,
+the phase that runs now, the transitions that can follow it, each loop with
+its pass count and its maximum, and the steps that stop a run. It redraws the
+graph at each phase.
+
+`scripts/python/workflow_view.py` builds the graph from the installed workflow
+files and from the runs that worked on the feature, and writes one HTML page
+per feature to `.specify/workflows/runs/opsmill-view/`. The page lays the
+graph out with [ELK.js](https://github.com/kieler/elkjs), loaded from cdnjs,
+so it needs network access.
+
+- In Claude Code, the command publishes the page as an Artifact, and later
+  runs of the same feature update the same link.
+- With another agent, the command gives the path of the page. Opened in a
+  browser, it reloads itself while the run lasts.
+
+The view never changes a run: when the page cannot be drawn or published, the
+run goes on.
+
 ## Commands
 
 ### `/speckit.opsmill.extract`
