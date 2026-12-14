@@ -1,0 +1,19 @@
+presets/reconcile-opsmill/commands/speckit.reconcile.run.md
+  s_1f6dfe11dae3e2::t_a5138cc02f24ea 143-144,150,152-154,156-157,159,173,175,182,202-204
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "7bb0f57b7894448b002d4b2de1698d5358e036de",
+  "prompts": {},
+  "sessions": {
+    "s_1f6dfe11dae3e2": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "01838f4f-e770-4418-b399-a6f4888cdbe4",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Pol Michel <polmichel29@gmail.com>"
+    }
+  }
+}
