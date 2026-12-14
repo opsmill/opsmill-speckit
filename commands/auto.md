@@ -24,7 +24,7 @@ Run from the repository root:
 specify workflow info opsmill-auto
 ```
 
-If it fails, stop and tell the user to install the bundle: `specify bundle install opsmill-sdd`.
+If it fails, stop and tell the user to install a bundle: `specify bundle install opsmill-sdd`, or `specify bundle install opsmill-jira` in a repo that tracks its work in Jira. `opsmill-jira` includes `opsmill-sdd`, so a repo installs only one of them.
 
 ### 2. Start the workflow
 
