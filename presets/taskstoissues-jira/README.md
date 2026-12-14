@@ -26,7 +26,7 @@ One file: `dev/jira.yml` at the consumer repo root, committed. It holds every Ji
    - `cloud` — your Atlassian site URL (e.g. `https://opsmill.atlassian.net`). Matched against `getAccessibleAtlassianResources` to resolve `cloudId`. The shipped example points at `https://opsmill.atlassian.net`; replace if your tenant differs.
    - `default_project_key` — your repo's Jira project key. The shipped placeholder `PROJ` aborts on purpose.
    - `default_issue_type` — issue type for created phase issues (e.g. `Task`, `Story`).
-   - `custom_fields.epic_link` + `custom_fields.team` — real custom field IDs for your Jira instance. Resolve with `mcp__claude_ai_Atlassian__getJiraIssueTypeMetaWithFields` and replace each `customfield_XXXXX` placeholder.
+   - `custom_fields.epic_link` + `custom_fields.team` — real custom field IDs for your Jira instance. Resolve them with the issue type metadata of the Atlassian MCP server and replace each `customfield_XXXXX` placeholder.
    - `team.name` — the Atlassian Team for every created issue. Leave `team.id` empty on first run; the command resolves it from `name` and writes the UUID back. Expect a `dev/jira.yml` diff after the first run — commit it.
    - `labels_default` — labels stamped on every created issue (e.g. `[spec-kit]`).
 
@@ -40,7 +40,7 @@ The command parses the current branch name for `<default_project_key>-\d+` (case
 
 ## Failure mode
 
-The run stops at the first `createJiraIssue` / `createIssueLink` error and prints the partial `phase_number → IssueKey` map. The command is **not** idempotent — delete the listed issues in Jira manually before retrying.
+The run stops at the first `createJiraIssue` / `createJiraIssueLink` error and prints the partial `phase_number → IssueKey` map. The command is **not** idempotent — delete the listed issues in Jira manually before retrying.
 
 ## Provenance
 

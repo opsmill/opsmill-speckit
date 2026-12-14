@@ -11,6 +11,8 @@ $ARGUMENTS
 
 You **MUST** consider the user input before proceeding (if not empty).
 
+The Atlassian calls below go through the Atlassian MCP server. Its tools are named here by their short name, such as `createJiraIssue`: the full name carries a prefix that depends on the install (for example `createJiraIssue` or `mcp__claude_ai_Atlassian_MCP__createJiraIssue`), so use the tool of that server whose name ends with the short name. An operation that the server does not expose as a tool, such as `createJiraIssueLink`, runs through its `executeWrite` tool; its `discover` tool lists the operations and their inputs.
+
 ## Pre-Execution Checks
 
 **Check for extension hooks (before tasks-to-issues conversion)**:
@@ -64,9 +66,9 @@ You **MUST** consider the user input before proceeding (if not empty).
      > If `default_project_key` still equals the example placeholder `PROJ`, abort with: `> dev/jira.yml still has placeholder default_project_key 'PROJ'. Set it to your repo's Jira project key before re-running.`
 
      > [!CAUTION]
-     > If `custom_fields.epic_link` or `custom_fields.team` equals `customfield_XXXXX`, abort with: `> dev/jira.yml still has placeholder custom field IDs. Resolve real IDs with mcp__claude_ai_Atlassian__getJiraIssueTypeMetaWithFields and update the file before re-running.` Do not invent IDs.
+     > If `custom_fields.epic_link` or `custom_fields.team` equals `customfield_XXXXX`, abort with: `> dev/jira.yml still has placeholder custom field IDs. Resolve real IDs with the issue type metadata of the Atlassian MCP server (find the operation with `discover`) and update the file before re-running.` Do not invent IDs.
 
-3. **Resolve Atlassian cloud id**: Call `mcp__claude_ai_Atlassian__getAccessibleAtlassianResources` once and match `cloud` from `dev/jira.yml` against the returned site URLs to obtain `cloudId`. Compare the URLs ignoring a trailing slash and letter case, so that `https://opsmill.atlassian.net/` matches `https://opsmill.atlassian.net`.
+3. **Resolve Atlassian cloud id**: Call `getAccessibleAtlassianResources` once and match `cloud` from `dev/jira.yml` against the returned site URLs to obtain `cloudId`. Compare the URLs ignoring a trailing slash and letter case, so that `https://opsmill.atlassian.net/` matches `https://opsmill.atlassian.net`.
 
    > [!CAUTION]
    > If `cloudId` cannot be resolved, or `getAccessibleAtlassianResources` returns more than one site without a unique match to the configured `cloud`, abort with: `> Multiple Atlassian sites accessible — pin one in dev/jira.yml under 'cloud' before re-running.`
@@ -75,23 +77,23 @@ You **MUST** consider the user input before proceeding (if not empty).
    1. Run `git rev-parse --abbrev-ref HEAD`. Build a case-insensitive regex from `default_project_key` of the form `<default_project_key>-\d+` and match it against the branch name; uppercase the project-key portion of the match (e.g. with `default_project_key=IFC`, `pmi-ifc-2521-auto-create-groups` → `IFC-2521`).
    2. If the branch yields no match, test `$ARGUMENTS` against the same pattern.
    3. If still no match, prompt: `> Provide the Jira Epic for these tasks (e.g. <default_project_key>-1234):` and wait for input. Validate the input matches the same `<default_project_key>-\d+` pattern (case-insensitive).
-   4. Validate the resolved key by calling `mcp__claude_ai_Atlassian__getJiraIssue` and confirming `fields.issuetype.name == "Epic"`. Abort if it is not an Epic.
+   4. Validate the resolved key by calling `getJiraIssue` and confirming `fields.issuetype.name == "Epic"`. Abort if it is not an Epic.
 
-5. **Resolve assignee account id**: Call `mcp__claude_ai_Atlassian__atlassianUserInfo` once and read `account_id` from the response. That is the accountId of the user currently authenticated to the Atlassian MCP — the same user running the command — and becomes the assignee for every issue created in this run. Cache it for the duration of this run.
+5. **Resolve assignee account id**: Call `atlassianUserInfo` once and read `accountId` from the response. That is the accountId of the user currently authenticated to the Atlassian MCP — the same user running the command — and becomes the assignee for every issue created in this run. Cache it for the duration of this run.
 
    > [!CAUTION]
-   > If `atlassianUserInfo` fails or returns no `account_id`, abort with: `> Atlassian MCP not authenticated. Authenticate the Atlassian MCP server before re-running.` Do not create any issues.
+   > If `atlassianUserInfo` fails or returns no `accountId`, abort with: `> Atlassian MCP not authenticated. Authenticate the Atlassian MCP server before re-running.` Do not create any issues.
 
 6. **Resolve team UUID**: From `dev/jira.yml` read `team.name` and `team.id`. Jira's Atlassian Teams picker (`custom_fields.team`) only accepts a UUID — `team.name` is kept in `dev/jira.yml` as a human label, never sent to Jira.
 
    - If `team.id` is set, use it as-is.
    - If `team.id` is empty or missing, resolve it once via Atlassian:
-     1. Call `mcp__claude_ai_Atlassian__searchJiraIssuesUsingJql` with:
+     1. Call `searchJiraIssuesUsingJql` with:
         - `cloudId` from step 3
         - `jql = 'project = <default_project_key> AND "Team[Team]" is not EMPTY ORDER BY created DESC'`
         - `fields = ["<custom_fields.team>"]`
         - `maxResults = 100`
-     2. Scan the returned issues' `<custom_fields.team>.name` for an exact case-insensitive match to `team.name` from `dev/jira.yml`. Extract the matching `<custom_fields.team>.id` (the UUID). If no issue on the page matches, request the next page with `nextPageToken` and scan it, until a match is found or the response has `isLast: true`.
+     2. Scan the team field of each returned issue (under `fields.customFields`, a value with an `id` and a `name`) for a `name` that matches `team.name` from `dev/jira.yml` exactly, ignoring case. Extract the matching `id` (the UUID). If no issue on the page matches and the response has `pageInfo.hasNextPage: true`, call the tool again with `nextPageToken` set to `pageInfo.endCursor`, and scan that page, until a match is found or no page is left.
      3. If a match is found, persist the UUID back into `dev/jira.yml` at `team.id` so future runs skip this lookup, and use that UUID for issue creation.
      4. If no match is found, abort with: `> Team '<team.name>' not found in Atlassian (searched every issue with a team in <default_project_key>). Set team.id explicitly in dev/jira.yml before re-running.` Do not create any issues.
 
@@ -108,10 +110,12 @@ You **MUST** consider the user input before proceeding (if not empty).
 
    Skip phases that contain zero unchecked tasks. Build an ordered list `phases: [{phase_number, phase_title, story, goal_block, independent_test_block, tasks, files, exit_criteria}]`.
 
-8. **Create one Jira issue per phase**: For each parsed phase, call `mcp__claude_ai_Atlassian__createJiraIssue` with:
+8. **Create one Jira issue per phase**: For each parsed phase, call `createJiraIssue` with:
    - `cloudId` from step 3.
    - `projectKey` from `default_project_key`.
-   - `issueTypeName` from `default_issue_type`.
+   - `issueType` from `default_issue_type`.
+   - `assignee`: the accountId resolved in step 5, as a string.
+   - `labels`: `labels_default` (from `dev/jira.yml`) + `US<story>` if the phase has a `story` value.
    - `summary` = `phase_title` from step 7, with spec-kit-internal taxonomy tags stripped:
      - `US<N>` tags — already captured as a `US<N>` label below.
      - `P<N>` tags — already captured by the `Blocks` links in step 9.
@@ -130,12 +134,10 @@ You **MUST** consider the user input before proceeding (if not empty).
      5. A `## Exit criteria` section reproducing `exit_criteria` (if any).
      6. A trailing line `_Source:_ <relative path from repo root to tasks.md>`.
    - `additional_fields`:
-     - `assignee`: `{ accountId: <resolved accountId> }`
-     - `labels`: `labels_default` (from `dev/jira.yml`) + `US<story>` if the phase has a `story` value
      - `<custom_fields.epic_link>`: `<Epic key from step 4>` (e.g. `customfield_10014: "IFC-2521"`)
      - `<custom_fields.team>`: the bare UUID string resolved in step 6 (e.g. `customfield_10001: "079e72e1-..."`). Never send the object form `{"id": "<uuid>"}` and never send `team.name`.
 
-     Put each `customfield_*` key directly in `additional_fields`, next to `assignee` and `labels`, not under a `custom_fields` key.
+     Put each `customfield_*` key directly in `additional_fields`, not under a `custom_fields` key.
 
    Record `phase_number -> issueKey` in an in-memory map.
 
@@ -149,14 +151,13 @@ You **MUST** consider the user input before proceeding (if not empty).
    1. Build a `tid -> phase_number` index from the parse in step 7 — every `T<NNN>` owned by a phase maps to that phase's `phase_number`.
    2. For each phase `P`, scan its task bodies for `T<NNN>` mentions whose owning phase is **not** `P` itself. For each such mention, emit a directed edge `(phase_of_mentioned_tid) -> P` (the phase that owns the cited task blocks `P`).
    3. Deduplicate edges, then apply a transitive reduction so only direct edges remain. If the graph has `A -> B`, `B -> C`, and `A -> C`, drop `A -> C`.
-   4. For each surviving edge `(blocker_phase) -> (blocked_phase)`, call `mcp__claude_ai_Atlassian__createIssueLink` with:
-      - `cloudId` from step 3
-      - `type` = `"Blocks"`
-      - `inwardIssue` = the blocker phase's Jira key (from the `phase_number -> issueKey` map)
+   4. For each surviving edge `(blocker_phase) -> (blocked_phase)`, create a link with the `createJiraIssueLink` operation, through `executeWrite`: `name` = `"createJiraIssueLink"`, `cloudId` from step 3 beside `name`, and `inputs`:
+      - `linkType` = `"Blocks"`
+      - `inwardIssue` = the blocker phase's Jira key (from the `phase_number -> issueKey` map): with `Blocks`, the inward issue blocks the outward one
       - `outwardIssue` = the blocked phase's Jira key
 
    > [!CAUTION]
-   > If any `createIssueLink` call fails, **stop immediately**: create no further links and do not print the summary of step 10. Print the full `phase_number -> issueKey` map, the links already created, and instruct: `> Partial run — delete the issues listed above manually in Jira before re-running. This skill is not idempotent in v1.` Do not retry, do not roll back automatically.
+   > If any `createJiraIssueLink` call fails, **stop immediately**: create no further links and do not print the summary of step 10. Print the full `phase_number -> issueKey` map, the links already created, and instruct: `> Partial run — delete the issues listed above manually in Jira before re-running. This skill is not idempotent in v1.` Do not retry, do not roll back automatically.
 
    Phase headers and `[P]` markers remain sequencing hints only — they are **not** first-class dependencies and must not produce link edges. The link source is exclusively `T<NNN>` mentions.
 
