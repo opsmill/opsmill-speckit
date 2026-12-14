@@ -27,7 +27,7 @@ Do not change the code, the tests or `tasks.md`.
 Write `<spec-dir>/opsmill-implement-report.md` with:
 
 1. **Header** — feature name, spec directory, base commit, head commit. Mark the run `INCOMPLETE` here when one of the blocking rules below applies.
-2. **Chunk-by-chunk ledger** — for each chunk section of the ledger, in order: the chunk name, the number of tasks, the outcome counts (✅ / ⚠️ / ❌), the commits that hold its work (from `git log`), and the decisions it flagged.
+2. **Chunk-by-chunk ledger** — for each chunk section of the ledger, in order: the chunk name, the number of tasks, the outcome counts (✅ / ⚠️ / ❌), the commits that hold its work (from `git log`), the decisions it flagged, and its lint and format status.
 3. **Tasks not completed** — the task IDs still unticked in `tasks.md`, each with the reason that the ledger gives. Empty when every task is ticked.
 4. **Local-pass evidence (REQUIRED)** — one table with every test row of the ledger, those of the chunks and those of the last `## Review` section:
 
