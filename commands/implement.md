@@ -8,7 +8,7 @@ description: Implement the tasks of a spec directory — chunk by chunk, then a 
 $ARGUMENTS
 ```
 
-You **MUST** consider the user input before proceeding (if not empty). The user input is optional and may name the spec directory to implement (for example `specs/008-foo`).
+You **MUST** consider the user input before proceeding (if not empty). The user input is optional. It may name the spec directory to implement (for example `specs/008-foo`), and one pull request phase of its `tasks.md` to implement alone (for example `PR B`, or `B`).
 
 ## Outline
 
@@ -30,11 +30,21 @@ If it fails, stop and tell the user to install a bundle: `specify bundle install
 
 Resolve the spec directory: the one that the user input names, otherwise the most recently modified directory under `specs/` that has a `tasks.md`. If there is none, stop and tell the user to run `speckit.opsmill.prep` first.
 
-Start the workflow from the repository root, with that directory:
+Start the workflow from the repository root, with that directory, and with the letter of the phase when the user input names one:
 
 ```bash
 specify workflow run opsmill-implement -i "spec_dir=<spec directory>"
+specify workflow run opsmill-implement -i "spec_dir=<spec directory>" -i "phase=<letter>"
 ```
+
+When `tasks.md` groups its tasks into pull request phases (`## Phase <N>: PR <letter> — <title>`, each with a `**Base:**` line), the workflow implements one phase per branch, managed with `gh stack`:
+
+- Before the first chunk of a phase, it puts the work on the branch of that phase, `<prefix>-<letter>-<slug of the title>`, where the prefix is the ticket key or the number that starts the name of the spec directory (for example `ifc-2167-a-fingerprint-storage`). It runs `gh stack init --base <feature branch> <branch>` for the first pull request of a stack or an isolated one, and `gh stack add <branch>` for the next pull request of a stack. The feature branch is the branch that holds the spec documents.
+- Each phase gets its own chunks, one review of its diff, and its own report on its branch.
+- With a phase, the run implements that phase alone. Without one, it implements the phases that have open tasks one after the other, and stops after a phase whose report is not `DONE`.
+- It never pushes and never opens a pull request.
+
+The workflow stops with a `BLOCKED:` line when `gh stack` is not installed: tell the user to run `gh extension install github/gh-stack` (see https://gh.io/stacks), then this command again.
 
 Start it as a **background** shell command: a run takes several minutes, more than a foreground command may take. Do not redirect its output into the repository: a file in the working tree stops the run at its clean-tree check, or ends up in the commit of a phase. Leave it in the output file that the harness keeps for a background command, or write it to your scratchpad directory or the system temporary directory.
 
@@ -47,7 +57,7 @@ The command prints one line when a step starts, such as `▸ [chunk] speckit.ops
 Watch the output of the command for the lines that match this pattern, and for nothing else:
 
 ```text
-▸ \[([a-z-]+:)*(chunk|review|report)(:[0-9]+)?\]|^Status:
+▸ \[([a-z0-9-]+:)*(chunk|review|report)(:[0-9]+)?\]|^Status:
 ```
 
 In Claude Code, that is the `Monitor` tool on the output file of the background command, with `grep -E --line-buffered` and this pattern. Do not add words such as `error` or `failed` to the pattern: the phases write them in their own text, and each match would interrupt you for nothing.
@@ -61,8 +71,10 @@ Each line that the pattern lets through, except the `Status:` line, is the start
 | Step in the output | Phase |
 |---|---|
 | `chunk` | Implementing the next chunk of `tasks.md`. A later pass, such as `chunks:chunk:1`, is the next chunk |
-| `review` | Reviewing everything that the chunks changed |
-| `report` | Writing the report |
+| `review` | Reviewing everything that the chunks of the pull request phase changed |
+| `report` | Writing the report of the pull request phase |
+
+With pull request phases, name the pull request in the line of its first chunk, from the current branch: `git branch --show-current`.
 
 **When the `Status:` line arrives, stop the watch first**, so that it sends you nothing after the report. Then go to step 4, and write the report once.
 
@@ -80,10 +92,12 @@ It also prints one `coverage:` line for each quality gate that ran. A line that 
 
 - **`completed`**: every task is done, every new or modified test that the project can run locally passed, and a review took place. E2E tests that the project cannot run locally are deferred to CI: the report lists them.
 - **`failed`, with an `INCOMPLETE:` line**: the report phase ended with `STATUS: INCOMPLETE`: tasks are left, a test has no proof of a passing run, or no review took place. Or the report phase ended with `STATUS: DONE` while `tasks.md` still has unticked tasks.
-- **`failed`, with a `BLOCKED:` line**: the run stopped before the first chunk. The spec directory lacks `spec.md`, `plan.md` or `tasks.md`, or the working tree has uncommitted changes. Tell the user what to do, for example to commit or remove the changes, then to run this command again.
+- **`failed`, with a `BLOCKED:` line**: the run stopped before the first chunk of a phase. The spec directory lacks `spec.md`, `plan.md` or `tasks.md`, the working tree has uncommitted changes, `gh stack` is not installed, the phase that the user named does not exist or has no open task, or a pull request stacks on one that is not implemented yet. Tell the user what to do, for example to commit or remove the changes, then to run this command again.
 - **`failed`, without one of these lines**: a phase could not complete. Name the step and quote the error. The result gives only an exit code for an agent phase, such as `Command exited with code 1`: read the end of the output file of the background command, above the `Status:` line, and quote the error that the phase printed there.
 
 Then print a summary of 4 to 6 lines from `<spec-dir>/opsmill-implement-report.md`: its header, the outcome counts, the `coverage: review` line of the result, and the first suggested next step. A run that stopped before the report phase has no report: summarize the result alone, with the step that failed and its error.
+
+With pull request phases, add the table of the pull requests that the report holds: the branches in stack order, each with its base, its changed lines, its estimate and whether it carries a changelog entry. Then tell the user that nothing is pushed, and that they publish the stack themselves: `gh stack submit`, or `gh stack submit --auto` to open the pull requests as drafts, then `gh stack sync` after a base branch changes.
 
 **Machine-readable status line (REQUIRED).** The **final line** of your output MUST be exactly:
 
@@ -94,4 +108,4 @@ Then print a summary of 4 to 6 lines from `<spec-dir>/opsmill-implement-report.m
 
 Keep this as the literal last line, unwrapped.
 
-Do **not** open a pull request, push, or start a new feature. The user takes it from there.
+Do **not** open a pull request, push, run `gh stack submit`, `gh stack push` or `gh stack sync`, or start a new feature. The user takes it from there.

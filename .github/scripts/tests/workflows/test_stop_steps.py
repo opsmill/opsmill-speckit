@@ -22,12 +22,15 @@ def find_step(steps: list, step_id: str) -> dict | None:
     return None
 
 
-def run(workflow: str, step_id: str, **env: str) -> subprocess.CompletedProcess:
+def run(
+    workflow: str, step_id: str, cwd: Path | None = None, **env: str
+) -> subprocess.CompletedProcess:
     steps = yaml.safe_load((WORKFLOWS / workflow / "workflow.yml").read_text())["steps"]
     step = find_step(steps, step_id)
     assert step is not None, step_id
     return subprocess.run(
         ["bash", "-c", step["run"]],
+        cwd=cwd,
         env={**os.environ, **env},
         capture_output=True,
         text=True,
@@ -73,12 +76,27 @@ def test_alignment_check_stops_without_a_verdict(output):
     )
 
 
+def project(tmp_path: Path) -> Path:
+    """A project with the extension's scripts at their installed path."""
+    scripts = tmp_path / ".specify" / "extensions" / "opsmill" / "scripts"
+    scripts.mkdir(parents=True)
+    (scripts / "python").symlink_to(REPO / "scripts" / "python")
+    return tmp_path
+
+
 def test_tasks_check_goes_on_when_every_task_is_ticked(tmp_path):
     (tmp_path / "tasks.md").write_text(
         "## Phase 1\n- [x] T001 Do it\n  - [X] T002 Nested\n"
     )
     assert (
-        run("opsmill-implement", "tasks-left", SPEC_DIR=str(tmp_path)).returncode == 0
+        run(
+            "opsmill-implement",
+            "tasks-left",
+            project(tmp_path),
+            SPEC_DIR=str(tmp_path),
+            PHASE="",
+        ).returncode
+        == 0
     )
 
 
@@ -86,7 +104,13 @@ def test_tasks_check_stops_on_an_unticked_task(tmp_path):
     (tmp_path / "tasks.md").write_text(
         "## Phase 1\n- [x] T001 Do it\n  - [ ] T002 Left\n"
     )
-    result = run("opsmill-implement", "tasks-left", SPEC_DIR=str(tmp_path))
+    result = run(
+        "opsmill-implement",
+        "tasks-left",
+        project(tmp_path),
+        SPEC_DIR=str(tmp_path),
+        PHASE="",
+    )
 
     assert result.returncode == 1
     assert result.stderr.startswith("INCOMPLETE: tasks.md has unticked tasks")

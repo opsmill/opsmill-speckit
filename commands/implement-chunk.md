@@ -14,11 +14,16 @@ You run **one phase** of the `opsmill-implement` workflow: **one chunk of the im
 
 Nobody can answer a question during this run. Wherever a choice comes up, use your best judgment and continue.
 
-The user input above is the spec directory. It holds `spec.md`, `plan.md` and `tasks.md`. Do not rewrite those documents: implement them. In `tasks.md`, only tick the tasks that you completed.
+The user input above holds the spec directory, then the letter of the pull request phase of this pass, or `-` when `tasks.md` has no pull request phase. The spec directory holds `spec.md`, `plan.md` and `tasks.md`. Do not rewrite those documents: implement them. In `tasks.md`, only tick the tasks that you completed.
+
+When the user input gives a letter, `tasks.md` delivers the feature as stacked pull requests, one phase per pull request (`## Phase <N>: PR <letter> — <title>`), and the workflow has already checked out the branch of that phase with `gh stack`. Implement only the tasks of that phase, on that branch:
+
+- Do not check out, create, rebase or delete a branch, and run no `gh stack` command: the workflow manages the branches.
+- Keep the change inside the scope paragraph of the phase. Work that belongs to another phase stays for that phase, even when it looks small.
 
 ### 1. Choose the chunk
 
-Read `tasks.md` end to end, then `<spec-dir>/opsmill-implement-ledger.md` when it exists. The chunk is **the first phase heading that still has an unticked task** (`- [ ]`), limited to its unticked tasks, leaving out the tasks that an earlier chunk of this run recorded as `❌ blocked`.
+Read `tasks.md` end to end, then `<spec-dir>/opsmill-implement-ledger.md` when it exists. The chunk is **the phase of the letter that the user input gives**, or, with `-`, **the first phase heading that still has an unticked task** (`- [ ]`). It is limited to the unticked tasks of that phase, leaving out the tasks that an earlier chunk of this run recorded as `❌ blocked`.
 
 - The chunks of this run are the `## Chunk:` sections after the last `## Review` section of the ledger, or all of them when it has none. A run that picks up an earlier one tries the blocked tasks of that run again.
 - Leave out also an unticked task that depends on a blocked one, and record it as `❌ blocked` with that reason.
@@ -35,7 +40,7 @@ Read `tasks.md` end to end, then `<spec-dir>/opsmill-implement-ledger.md` when i
 3. Find how the project runs its tests before you run them: read `AGENTS.md` / `CLAUDE.md`, then the standard locations (`Makefile`, `package.json` scripts, `pyproject.toml`, `Cargo.toml`, `go.mod`, CI config, `tasks.md` itself). Use the runner that the project uses.
 4. **Local-pass policy.** Every test that the chunk adds or modifies (unit, integration, and E2E when the project can run them locally) MUST be observed to pass locally at least once. A clean lint or type check is not a substitute. When a kind of test cannot run locally in this project, say so and explain why.
 5. Run the project's formatters and linters.
-6. **Pull request.** Never push the branch, and never open, edit or comment on a pull request: the implementation does not handle the pull request.
+6. **Pull request.** Never push the branch, and never open, edit or comment on a pull request: the implementation does not handle the pull request. Never run `gh stack submit`, `gh stack push` or `gh stack sync`: the user publishes the stack.
 7. **Live stacks.** When a task needs a running application, such as a local Docker stack, start it and run the scenarios against it with the commands that the permission settings of this run allow. Those settings are the only approval: a command that they refuse is a blocker, which you record as the reason of the task, and you do not retry it in another form to get past the refusal. Stop and remove every stack that you started before the chunk ends, and delete the files that you created for it. Do not stop or remove a stack that you did not start.
 8. Tick (`[X]`) in `tasks.md` each task of the chunk that is complete. Leave a task unticked when it is partial or blocked. The workflow reads these checkboxes: it ends the loop when a chunk ticks no task.
 

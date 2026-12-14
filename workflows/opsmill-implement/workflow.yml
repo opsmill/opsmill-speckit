@@ -4,7 +4,7 @@ workflow:
   name: "OpsMill implementation"
   version: "1.0.2"
   author: "opsmill"
-  description: "Implements the tasks of a spec directory chunk by chunk, reviews the result, then writes a report. Each phase is one step, and the workflow sets when the chunk step is repeated and how often."
+  description: "Implements the tasks of a spec directory chunk by chunk, reviews the result, then writes a report. A tasks.md split into pull request phases is implemented one phase per stacked branch, with gh stack. Each phase is one step, and the workflow sets when a step is repeated and how often."
 
 requires:
   speckit_version: ">=1.2.6"
@@ -17,6 +17,10 @@ inputs:
     type: string
     required: true
     prompt: "Spec directory to implement, for example specs/001-feature"
+  phase:
+    type: string
+    default: "all"
+    prompt: "Pull request phase of tasks.md to implement, for example A ('all' implements every phase that has open tasks, one after the other)"
   integration:
     type: string
     default: "auto"
@@ -31,96 +35,113 @@ steps:
     type: shell
     run: "git check-ignore -q .specify/workflows/runs/ || { echo 'BLOCKED: add .specify/workflows/runs/ to the .gitignore of the repo (see the opsmill-speckit README), so that the commits of the run leave out the run state' >&2; exit 1; }"
 
-  # The commit that the review and the report compare the result with. A run
-  # that picks up an unfinished one keeps the base commit that the ledger
-  # records, so that its review covers the work of both runs.
-  - id: base
-    type: shell
-    env:
-      SPEC_DIR: "{{ inputs.spec_dir }}"
-    run: >-
-      b=$(sed -n 's/^Base commit: \([0-9a-f]\{7,40\}\)$/\1/p'
-      "$SPEC_DIR/opsmill-implement-ledger.md" 2>/dev/null | head -n 1);
-      if [ -n "$b" ] && git merge-base --is-ancestor "$b" HEAD 2>/dev/null;
-      then printf '%s' "$b"; else git rev-parse HEAD | tr -d '\n'; fi
-
-  # The run stops here, with an error, when the spec directory is not ready or
-  # when the working tree holds changes that would end up in the review.
+  # The run stops here, with an error, when the spec directory is not ready,
+  # when the working tree holds changes that would end up in the review, or
+  # when tasks.md delivers pull request phases that the run cannot put on
+  # branches: gh stack missing, a phase that does not exist, or a stack that
+  # does not follow the Base lines.
   - id: preflight
     type: shell
     env:
       SPEC_DIR: "{{ inputs.spec_dir }}"
+      PHASE: "{{ inputs.phase }}"
     run: >-
       d=$SPEC_DIR;
       for f in spec.md plan.md tasks.md; do
       test -f "$d/$f" || { echo "BLOCKED: $d/$f is missing" >&2; exit 1; };
       done;
       test -z "$(git status --porcelain)"
-      || { echo 'BLOCKED: the working tree has uncommitted changes' >&2; exit 1; }
+      || { echo 'BLOCKED: the working tree has uncommitted changes' >&2; exit 1; };
+      python3 .specify/extensions/opsmill/scripts/python/pr_stack.py check "$d" "$PHASE"
 
-  # The ledger outlives a run that does not end DONE: the report phase deletes
-  # it only then. It starts with the base commit, which the next run reads.
-  # When the recorded base commit is no longer an ancestor of HEAD, for example
-  # after a rebase, the ledger takes the base commit of this run.
-  - id: ledger
-    type: shell
-    env:
-      SPEC_DIR: "{{ inputs.spec_dir }}"
-      BASE: "{{ steps.base.output.stdout }}"
-    run: >-
-      l="$SPEC_DIR/opsmill-implement-ledger.md";
-      if grep -q '^Base commit: ' "$l" 2>/dev/null;
-      then sed -i.bak "s/^Base commit: .*/Base commit: $BASE/" "$l" && rm -f "$l.bak";
-      else printf '# Implementation ledger\n\nBase commit: %s\n' "$BASE" > "$l"; fi
-
-  # One chunk of tasks.md per pass, each in its own agent process. The pass is
-  # repeated while tasks.md has unticked tasks and the last chunk ticked at
-  # least one, twenty chunks at most.
-  - id: chunks
+  # One pass per pull request phase of tasks.md (`## Phase N: PR <letter> —
+  # <title>`), each on its own branch: its chunks, one review of its diff, and
+  # its report. The pass is repeated while a phase in scope has open tasks and
+  # the last report says DONE. A tasks.md without pull request phases is
+  # implemented in one pass, on the current branch.
+  - id: phases
     type: do-while
-    max_iterations: 20
-    condition: "{{ steps.left.output.stdout != '0' and steps.left.output.stdout != steps.before.output.stdout }}"
+    max_iterations: 26
+    condition: "{{ steps.next.output.stdout != '' and (steps.report.output.stdout | contains('STATUS: DONE')) }}"
     steps:
-      - id: before
+      # Puts the work on the branch of the next phase: `gh stack init` for the
+      # first pull request of a stack or an isolated one, `gh stack add` for
+      # the next one of a stack. Prints the letter of the phase, or `-`
+      # without pull request phases. It records the base commit of the phase
+      # in the ledger: the commit that the review and the report compare the
+      # result with. A ledger of the same phase whose base commit is still an
+      # ancestor of HEAD belongs to a run that this one picks up, and keeps its
+      # base commit, so that the review covers the work of both runs.
+      - id: phase
         type: shell
         env:
           SPEC_DIR: "{{ inputs.spec_dir }}"
-        run: "{ grep -c '^[[:space:]]*- \\[ \\]' \"$SPEC_DIR/tasks.md\" || true; } | tr -d '\\n'"
-      - id: chunk
-        command: speckit.opsmill.implement-chunk
+          PHASE: "{{ inputs.phase }}"
+        run: "python3 .specify/extensions/opsmill/scripts/python/pr_stack.py start \"$SPEC_DIR\" \"$PHASE\""
+      - id: base
+        type: shell
+        env:
+          SPEC_DIR: "{{ inputs.spec_dir }}"
+        run: "sed -n 's/^Base commit: \\([0-9a-f]\\{7,40\\}\\)$/\\1/p' \"$SPEC_DIR/opsmill-implement-ledger.md\" | head -n 1 | tr -d '\\n'"
+
+      # One chunk of the phase per pass, each in its own agent process. The
+      # pass is repeated while the phase has unticked tasks and the last chunk
+      # ticked at least one, twenty chunks at most.
+      - id: chunks
+        type: do-while
+        max_iterations: 20
+        condition: "{{ steps.left.output.stdout != '0' and steps.left.output.stdout != steps.before.output.stdout }}"
+        steps:
+          - id: before
+            type: shell
+            env:
+              SPEC_DIR: "{{ inputs.spec_dir }}"
+              LETTER: "{{ steps.phase.output.stdout }}"
+            run: "python3 .specify/extensions/opsmill/scripts/python/pr_stack.py left \"$SPEC_DIR\" \"$LETTER\""
+          - id: chunk
+            command: speckit.opsmill.implement-chunk
+            integration: "{{ inputs.integration }}"
+            input:
+              args: "{{ inputs.spec_dir }} {{ steps.phase.output.stdout }}"
+          - id: commit-chunk
+            type: shell
+            run: "git add -A && (git diff --cached --quiet || git commit -q -m 'implement: changes that the chunk left uncommitted')"
+          - id: left
+            type: shell
+            env:
+              SPEC_DIR: "{{ inputs.spec_dir }}"
+              LETTER: "{{ steps.phase.output.stdout }}"
+            run: "python3 .specify/extensions/opsmill/scripts/python/pr_stack.py left \"$SPEC_DIR\" \"$LETTER\""
+
+      # One review of everything since the base commit of the phase: the diff
+      # of its pull request. The review fixes its high-severity findings.
+      - id: review
+        command: speckit.opsmill.implement-review
         integration: "{{ inputs.integration }}"
         input:
-          args: "{{ inputs.spec_dir }}"
-      - id: commit-chunk
+          args: "{{ inputs.spec_dir }} {{ steps.base.output.stdout }}"
+      - id: commit-review
         type: shell
-        run: "git add -A && (git diff --cached --quiet || git commit -q -m 'implement: changes that the chunk left uncommitted')"
-      - id: left
+        run: "git add -A && (git diff --cached --quiet || git commit -q -m 'review: fixes of the high-severity findings')"
+
+      - id: report
+        command: speckit.opsmill.implement-report
+        integration: "{{ inputs.integration }}"
+        capture: true
+        timeout: 1800
+        input:
+          args: "{{ inputs.spec_dir }} {{ steps.base.output.stdout }} {{ steps.phase.output.stdout }}"
+      - id: commit-report
+        type: shell
+        run: "git add -A && (git diff --cached --quiet || git commit -q -m 'report: implementation and review report')"
+
+      # The letter of the next phase in scope that has open tasks, or nothing.
+      - id: next
         type: shell
         env:
           SPEC_DIR: "{{ inputs.spec_dir }}"
-        run: "{ grep -c '^[[:space:]]*- \\[ \\]' \"$SPEC_DIR/tasks.md\" || true; } | tr -d '\\n'"
-
-  # One review of everything since the base commit. The review fixes its
-  # high-severity findings.
-  - id: review
-    command: speckit.opsmill.implement-review
-    integration: "{{ inputs.integration }}"
-    input:
-      args: "{{ inputs.spec_dir }} {{ steps.base.output.stdout }}"
-  - id: commit-review
-    type: shell
-    run: "git add -A && (git diff --cached --quiet || git commit -q -m 'review: fixes of the high-severity findings')"
-
-  - id: report
-    command: speckit.opsmill.implement-report
-    integration: "{{ inputs.integration }}"
-    capture: true
-    timeout: 1800
-    input:
-      args: "{{ inputs.spec_dir }} {{ steps.base.output.stdout }}"
-  - id: commit-report
-    type: shell
-    run: "git add -A && (git diff --cached --quiet || git commit -q -m 'report: implementation and review report')"
+          PHASE: "{{ inputs.phase }}"
+        run: "python3 .specify/extensions/opsmill/scripts/python/pr_stack.py next \"$SPEC_DIR\" \"$PHASE\""
 
   # The run stops here, with an error, when tasks are left, when a test has no
   # proof of a passing run, or when no review took place. Only the last line
@@ -134,14 +155,15 @@ steps:
       | grep -q '^STATUS: DONE | SPEC_DIR: '
       || { echo 'INCOMPLETE: the implementation did not end with STATUS: DONE; see opsmill-implement-report.md in the spec directory' >&2; exit 1; }
 
-  # The run also stops when tasks.md has unticked tasks, even when the report
-  # says DONE.
+  # The run also stops when the phases in scope have unticked tasks, each
+  # phase read on its own branch, even when the report says DONE.
   - id: tasks-left
     type: shell
     env:
       SPEC_DIR: "{{ inputs.spec_dir }}"
+      PHASE: "{{ inputs.phase }}"
     run: >-
-      n=$(grep -c '^[[:space:]]*- \[ \]' "$SPEC_DIR/tasks.md");
+      n=$(python3 .specify/extensions/opsmill/scripts/python/pr_stack.py open "$SPEC_DIR" "$PHASE");
       [ "${n:-0}" -eq 0 ]
       || { echo 'INCOMPLETE: tasks.md has unticked tasks, although the report ends with STATUS: DONE' >&2; exit 1; }
 
