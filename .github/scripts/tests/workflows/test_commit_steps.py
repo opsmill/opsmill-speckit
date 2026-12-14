@@ -73,7 +73,7 @@ def ignore_runs(repo: Path) -> None:
 
 
 def test_finds_the_commit_steps():
-    assert len(commit_steps()) == 8
+    assert len(commit_steps()) == 9
 
 
 @pytest.mark.parametrize(

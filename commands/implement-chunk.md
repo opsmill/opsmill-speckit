@@ -16,9 +16,11 @@ Nobody can answer a question during this run. Wherever a choice comes up, use yo
 
 The user input above is the spec directory. It holds `spec.md`, `plan.md` and `tasks.md`. Do not rewrite those documents: implement them. In `tasks.md`, only tick the tasks that you completed.
 
+**Pull requests.** When the phases of `tasks.md` declare a `**Branch**` line, each phase is one pull request, and the workflow has checked out the branch of the phase to implement. Stay on that branch: do not create, switch, rebase or delete a branch. Implement only the tasks of the phase whose `**Branch**` is the current branch (`git branch --show-current`), and change only what that pull request delivers: a change that belongs to another phase waits for its own branch.
+
 ### 1. Choose the chunk
 
-Read `tasks.md` end to end, then `<spec-dir>/opsmill-implement-ledger.md` when it exists. The chunk is **the first phase heading that still has an unticked task** (`- [ ]`), limited to its unticked tasks, leaving out the tasks that an earlier chunk of this run recorded as `❌ blocked`.
+Read `tasks.md` end to end, then `<spec-dir>/opsmill-implement-ledger.md` when it exists. The chunk is **the first phase heading that still has an unticked task** (`- [ ]`), limited to its unticked tasks, leaving out the tasks that an earlier chunk of this run recorded as `❌ blocked`. When the phases declare branches, that phase is the one of the current branch: the phases above it in `tasks.md` are complete.
 
 - The chunks of this run are the `## Chunk:` sections after the last `## Review` section of the ledger, or all of them when it has none. A run that picks up an earlier one tries the blocked tasks of that run again.
 - Leave out also an unticked task that depends on a blocked one, and record it as `❌ blocked` with that reason.
