@@ -1,0 +1,178 @@
+workflows/opsmill-prep/workflow.yml
+  s_1f6dfe11dae3e2::t_37531ed0b7159f 212-219
+  s_1f6dfe11dae3e2::t_15fb773e148bbb 10,142-150,185-193
+  s_1f6dfe11dae3e2::t_a0dd03a67c5fdb 5
+commands/prep-align.md
+  s_1f6dfe11dae3e2::t_37c8f2a31c37c5 34
+  s_1f6dfe11dae3e2::t_c9a1f9fa088bed 54
+  s_1f6dfe11dae3e2::t_fe1529312e5469 61,63
+  s_1f6dfe11dae3e2::t_3a652700d8f494 53
+README.md
+  s_1f6dfe11dae3e2::t_4fa65747e1078e 251-252
+  s_1f6dfe11dae3e2::t_7d07e487315ebe 73,178
+workflows/opsmill-implement/workflow.yml
+  s_1f6dfe11dae3e2::t_8706fd397ae751 126-127,129-135
+  s_1f6dfe11dae3e2::t_4cb9bdafb4e452 10
+  s_1f6dfe11dae3e2::t_20f8c85293b9df 39-40,43,51-52,54,67-69,71,86-88,99-101
+  s_1f6dfe11dae3e2::t_31327298b16968 63-64,72-74
+  s_1f6dfe11dae3e2::t_902dc7b5326cce 137-147
+  s_1f6dfe11dae3e2::t_94aae5b92c1791 5
+.github/scripts/tests/workflows/test_report_status.py
+  s_1f6dfe11dae3e2::t_28a09836446393 1-38,41-46
+  s_1f6dfe11dae3e2::t_66e7b6b4ff2590 39-40
+bundles/opsmill-jira/bundle.yml
+  s_1f6dfe11dae3e2::t_ca3c4ff0bf8778 15
+  s_1f6dfe11dae3e2::t_9252f1fba89e2a 7,20,30,35
+bundles/opsmill-sdd/bundle.yml
+  s_1f6dfe11dae3e2::t_0ff31b4df60a02 14
+  s_1f6dfe11dae3e2::t_a3bf95d6d4694f 6,21,36,42,50,53,56
+workflows/opsmill-auto/workflow.yml
+  s_1f6dfe11dae3e2::t_8d09804ddacd5e 10
+  s_1f6dfe11dae3e2::t_43f47dc9398cb4 26-27,35-40
+  s_1f6dfe11dae3e2::t_9524583a0e1e5a 5
+commands/implement-review.md
+  s_1f6dfe11dae3e2::t_e622f2ff021fe3 40-42
+  s_1f6dfe11dae3e2::t_068c7c079a2e73 38
+  s_1f6dfe11dae3e2::t_99e159cb88daec 43
+  s_1f6dfe11dae3e2::t_164da74aa715cb 62,77-81,84-85
+  s_1f6dfe11dae3e2::t_c4387539cf82f6 73
+commands/implement.md
+  s_1f6dfe11dae3e2::t_5d541d2babc7ea 86
+  s_1f6dfe11dae3e2::t_666bc5890b5c14 50
+  s_1f6dfe11dae3e2::t_b30060d26e328b 55
+  s_1f6dfe11dae3e2::t_d4dfd1e34f089c 84
+  s_1f6dfe11dae3e2::t_3911c3c3b0387b 82,92
+  s_1f6dfe11dae3e2::t_b8016a2c90ab17 27
+  s_1f6dfe11dae3e2::t_b9821ba3170917 41
+  s_1f6dfe11dae3e2::t_836ebd4fa38660 81
+  s_1f6dfe11dae3e2::t_efe6046819154e 39,57-58
+commands/auto.md
+  s_1f6dfe11dae3e2::t_8c2d540f48bb39 33
+  s_1f6dfe11dae3e2::t_d19000d5cc4a0e 39
+  s_1f6dfe11dae3e2::t_3cc9a5e1af8e88 114
+  s_1f6dfe11dae3e2::t_96cf107c23839f 59,75
+  s_1f6dfe11dae3e2::t_f2a66569e8bdce 64
+  s_1f6dfe11dae3e2::t_942581ce9ad991 103
+  s_1f6dfe11dae3e2::t_7886d97bbf194e 101-102
+  s_1f6dfe11dae3e2::t_cb29677ceb9323 27
+  s_1f6dfe11dae3e2::t_5001b39c0f9648 50
+  s_1f6dfe11dae3e2::t_d9bfadc48da2c3 100
+  s_1f6dfe11dae3e2::t_5ad4f7373ec850 105
+  s_1f6dfe11dae3e2::t_1c4bd3844ed442 48,66-67
+presets/critique-opsmill/README.md
+  s_1f6dfe11dae3e2::t_c344edd938a96f 7
+presets/jira-branch/README.md
+  s_1f6dfe11dae3e2::t_2fb91c447a5e91 9
+presets/reconcile-opsmill/README.md
+  s_1f6dfe11dae3e2::t_39f6bdb2d0584f 24
+  s_1f6dfe11dae3e2::t_54ec985531c585 30,33,36-38
+  s_1f6dfe11dae3e2::t_71293bd16aff8a 5,7,12-21,44-46
+presets/taskstoissues-jira/README.md
+  s_1f6dfe11dae3e2::t_98a855068951eb 7
+  s_1f6dfe11dae3e2::t_b740ec42864317 26
+  s_1f6dfe11dae3e2::t_5a81dbf225f533 3
+  s_1f6dfe11dae3e2::t_6441120f50bc89 29,43
+.github/scripts/tests/workflows/test_shell_source.py
+  s_1f6dfe11dae3e2::t_17d5a7cdb8d7da 1-26
+.github/scripts/tests/workflows/test_ledger.py
+  s_1f6dfe11dae3e2::t_c54c70290b524f 37-38
+  s_1f6dfe11dae3e2::t_20959fae846de2 1-36,39-53
+.github/scripts/tests/workflow_result/test_workflow_result.py
+  s_1f6dfe11dae3e2::t_6f09a3a1092c33 78-109
+  s_1f6dfe11dae3e2::t_acedceed770a42 44-51
+scripts/python/workflow_result.py
+  s_1f6dfe11dae3e2::t_e6538a66e9cddc 139-142,144-149,153,160-163,171-173,179-186
+  s_1f6dfe11dae3e2::t_2923429192b91e 212
+  s_1f6dfe11dae3e2::t_288433390b9814 21-25
+extension.yml
+  s_1f6dfe11dae3e2::t_eeaac90a31d34e 14
+  s_1f6dfe11dae3e2::t_3edf72044fa4c8 6
+commands/prep.md
+  s_1f6dfe11dae3e2::t_27f0f8e86f979c 51,67
+  s_1f6dfe11dae3e2::t_2b6a1edc982a01 56
+  s_1f6dfe11dae3e2::t_5dde05e018500c 91
+  s_1f6dfe11dae3e2::t_45cad424f70c74 90,108
+  s_1f6dfe11dae3e2::t_3e976a32eba250 27
+  s_1f6dfe11dae3e2::t_77c322c578ac5d 42
+  s_1f6dfe11dae3e2::t_6695f1770a2fe5 89,107
+  s_1f6dfe11dae3e2::t_ef16e9aa03371e 40,58-59
+commands/prep-critique.md
+  s_1f6dfe11dae3e2::t_ed014cd461fb44 45-46
+commands/implement-chunk.md
+  s_1f6dfe11dae3e2::t_2afa11cb661e8d 61
+  s_1f6dfe11dae3e2::t_849b135e1fbfaa 21-25
+  s_1f6dfe11dae3e2::t_bff04c520265a6 39
+commands/implement-report.md
+  s_1f6dfe11dae3e2::t_dd285574f5cf27 32,37,39
+  s_1f6dfe11dae3e2::t_70109b0718716a 40
+  s_1f6dfe11dae3e2::t_eeaeb3c7caf065 30
+commands/extract.md
+  s_1f6dfe11dae3e2::t_3c25dcc03dcccb 103,107-108
+presets/taskstoissues-jira/commands/speckit.taskstoissues.md
+  s_1f6dfe11dae3e2::t_066bd883689376 63
+  s_1f6dfe11dae3e2::t_9837f36a357e41 95,98
+  s_1f6dfe11dae3e2::t_7aaa4b1a00be21 106,132
+  s_1f6dfe11dae3e2::t_7a7dde9bfcfd8a 137-139
+  s_1f6dfe11dae3e2::t_7ce8d78314eb6b 159,161
+  s_1f6dfe11dae3e2::t_7be4a48580ecb8 14-15,69,71,80,82,85,91,96,113,116-118,140,154-156,160
+presets/taskstoissues-jira/templates/jira.example.yml
+  s_1f6dfe11dae3e2::t_19316b04e54892 11
+  s_1f6dfe11dae3e2::t_8ecc603bdef231 20
+presets/reconcile-opsmill/commands/speckit.reconcile.run.md
+  s_1f6dfe11dae3e2::t_4f35cd54f9bdb8 45-47,50
+  s_1f6dfe11dae3e2::t_5bd69d1a046f18 19,22-23,25,27-37
+  s_1f6dfe11dae3e2::t_ed1d20057b8488 145
+  s_1f6dfe11dae3e2::t_2f4d2d3e5e4690 3
+  s_1f6dfe11dae3e2::t_afec8dc5f5a030 211
+  s_1f6dfe11dae3e2::t_4c41affa987568 226
+  s_1f6dfe11dae3e2::t_f6e36b4567e1bb 93,95,97-103
+  s_1f6dfe11dae3e2::t_135279f69fe74c 115-118
+  s_1f6dfe11dae3e2::t_8f0e787b3296ef 173-174
+  s_1f6dfe11dae3e2::t_049ac733ea246c 184
+  s_1f6dfe11dae3e2::t_60586da17c5efb 230-233
+  s_1f6dfe11dae3e2::t_58ded010e89f10 59,63
+  s_1f6dfe11dae3e2::t_ae85e7ae120f4f 224,229
+  s_1f6dfe11dae3e2::t_a5138cc02f24ea 143-144,153,155-157,159-160,162,176,178,185,205-207
+  s_1f6dfe11dae3e2::t_28991a1aa99497 181
+  s_1f6dfe11dae3e2::t_144adf81f07882 85,130,148-152,199
+  s_1f6dfe11dae3e2::t_5d237f5e7fc6ae 57,215,217
+  s_1f6dfe11dae3e2::t_3244291ce3949a 216
+.github/scripts/install_check/checks.py
+  s_1f6dfe11dae3e2::t_7c0a882c6831f2 197-199,201
+commands/prep-realign.md
+  s_1f6dfe11dae3e2::t_6299c7b702463c 25
+presets/jira-branch/preset.yml
+  s_1f6dfe11dae3e2::t_63d1e67c54f86e 6
+CHANGELOG.md
+  s_1f6dfe11dae3e2::t_87f7e8904bacdf 16-118,122-174,180-195
+presets/critique-opsmill/preset.yml
+  s_1f6dfe11dae3e2::t_8740348583ebb2 6
+presets/reconcile-opsmill/preset.yml
+  s_1f6dfe11dae3e2::t_7d9186e2406e0d 6
+presets/taskstoissues-jira/preset.yml
+  s_1f6dfe11dae3e2::t_f51d3cbe1adf57 6
+catalog/bundle-catalog.json
+  s_1f6dfe11dae3e2::t_1edc9fb438ab0d 3,9,15-16,18,41-54,61,67-68,70,93-106
+catalog/extension-catalog.json
+  s_1f6dfe11dae3e2::t_08fea7f74397c2 3,54,59-60,62,91-101
+catalog/preset-catalog.json
+  s_1f6dfe11dae3e2::t_c5c5021e69d553 3,9,14-15,28-41,46,51-52,65-78,83,88-89,103-116,121,126-127,141-154
+catalog/workflow-catalog.json
+  s_1f6dfe11dae3e2::t_15c4e6ede13def 3,9,13-14,16,22-35,41,45-46,48,67-78,85,89-90,92,111-122
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c3a80bb283a47a5217ef3da678d0593dd0554ffa",
+  "prompts": {},
+  "sessions": {
+    "s_1f6dfe11dae3e2": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "01838f4f-e770-4418-b399-a6f4888cdbe4",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Pol Michel <polmichel29@gmail.com>"
+    }
+  }
+}
