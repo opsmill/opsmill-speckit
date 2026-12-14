@@ -54,7 +54,7 @@ Derive absolute paths for:
 
 **Validation**: Ensure `spec.md` and `plan.md` exist. If either is missing, stop with:
 > ⚠️ Missing required files in `FEATURE_DIR`. Expected: spec.md, plan.md.
-> Run `/speckit.specify` and `/speckit.plan` first.
+> Run `__SPECKIT_COMMAND_SPECIFY__` and `__SPECKIT_COMMAND_PLAN__` first.
 
 Step 0 writes nothing, not even `TASKS_FILE`: Step 4.3 creates it when it needs it.
 
@@ -212,9 +212,9 @@ Output the final report:
 
 ## Next Step
 [Recommend based on what changed:]
-- If remediation tasks were added → `/speckit.implement` to execute them
+- If remediation tasks were added → `__SPECKIT_COMMAND_IMPLEMENT__` to execute them
 - If remediation tasks were added and `dev/jira.yml` exists → the remediation tasks have no Jira issue yet. Do **not** blindly re-run `/speckit.taskstoissues` — it is not idempotent, so a full re-run duplicates existing phase issues. Create the remediation phase's issue manually (or scope a run to that phase only).
-- If plan was significantly updated → `/speckit.plan` to review architecture
+- If plan was significantly updated → `__SPECKIT_COMMAND_PLAN__` to review architecture
 - If only spec was updated → Review changes and proceed with implementation
 ```
 
