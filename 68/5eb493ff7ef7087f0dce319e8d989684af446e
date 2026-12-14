@@ -1,0 +1,25 @@
+catalog/bundle-catalog.json
+  s_4208166a9b6bb7::t_9bce776236541b 3,9,15-16,61,67-68
+catalog/extension-catalog.json
+  s_4208166a9b6bb7::t_34a41b66706d0d 3,54-55,59-60,65,78-80
+catalog/preset-catalog.json
+  s_4208166a9b6bb7::t_042c8ad718544a 3,14,51,88,121,126-127
+catalog/workflow-catalog.json
+  s_4208166a9b6bb7::t_b49cd6d71bf5c7 3,13,41-42,45-46,85-86,89-90
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "685eb493ff7ef7087f0dce319e8d989684af446e",
+  "prompts": {},
+  "sessions": {
+    "s_4208166a9b6bb7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8b7fa05b-056f-4c75-812c-ebf19cda3da8",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Pol Michel <polmichel29@gmail.com>"
+    }
+  }
+}

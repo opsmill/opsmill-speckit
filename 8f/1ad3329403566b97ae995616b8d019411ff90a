@@ -1,0 +1,21 @@
+presets/taskstoissues-jira/README.md
+  s_4208166a9b6bb7::t_25673c122e1311 3
+presets/taskstoissues-jira/commands/speckit.taskstoissues.md
+  s_4208166a9b6bb7::t_276d2d80f4ccee 102,110,127-133,150-154,167
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "8f1ad3329403566b97ae995616b8d019411ff90a",
+  "prompts": {},
+  "sessions": {
+    "s_4208166a9b6bb7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8b7fa05b-056f-4c75-812c-ebf19cda3da8",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Pol Michel <polmichel29@gmail.com>"
+    }
+  }
+}

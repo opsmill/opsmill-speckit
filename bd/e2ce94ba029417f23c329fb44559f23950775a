@@ -1,0 +1,43 @@
+commands/prep-delivery.md
+  s_4208166a9b6bb7::t_32f711d89053ee 1-105
+commands/deliver.md
+  s_4208166a9b6bb7::t_f2181b31005b76 1-68
+.github/scripts/tests/workflows/test_commit_steps.py
+  s_4208166a9b6bb7::t_a36acbdb078180 76
+.github/scripts/tests/workflows/test_delivery_step.py
+  s_4208166a9b6bb7::t_f71d7b605e8cc5 1-98
+README.md
+  s_4208166a9b6bb7::t_803b57a44602f1 5,12-13,16-20,35-37,92-97,253-254,264-266,269-270,274-276,317-320,336-404,447-455
+commands/auto.md
+  s_4208166a9b6bb7::t_a162404dfe5e96 2,59,78,80,83,95-97,102,111,116
+commands/implement-chunk.md
+  s_4208166a9b6bb7::t_5f07f946c9f85a 19-20,23
+commands/implement-report.md
+  s_4208166a9b6bb7::t_a1f3830fa71ccc 17,19-22,29,31,42,44,48
+commands/implement-review.md
+  s_4208166a9b6bb7::t_081987ed8f4acc 19-26,70,77
+commands/implement.md
+  s_4208166a9b6bb7::t_b12cd2ca421da4 2,41-47,57,69,82,88,91,102
+commands/prep.md
+  s_4208166a9b6bb7::t_d36c11129625b9 2,51,70,84,89,92,101,108
+workflows/opsmill-implement/workflow.yml
+  s_4208166a9b6bb7::t_b50d412ffcbb81 5,7,48-73,89-94,97,99-101,105-150,153-154,156-157,162,164-166,168-170,178,195-196,203-204
+workflows/opsmill-prep/workflow.yml
+  s_4208166a9b6bb7::t_c6accb46b1cfb3 5,7,220-252,271-272
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "bde2ce94ba029417f23c329fb44559f23950775a",
+  "prompts": {},
+  "sessions": {
+    "s_4208166a9b6bb7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8b7fa05b-056f-4c75-812c-ebf19cda3da8",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Pol Michel <polmichel29@gmail.com>"
+    }
+  }
+}
