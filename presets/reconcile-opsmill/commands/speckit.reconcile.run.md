@@ -140,16 +140,23 @@ Before making any edits, produce a brief impact map:
 
 **Constraint**: Operate strictly in place. Do not create branches, switch branches, or run feature-creation scripts. All edits target existing files in `FEATURE_DIR`.
 
+**Sync slug**: Before editing, choose `SYNC_SLUG`, a short kebab-case name for the drift derived from the gap report (e.g. `settings-sidebar-route`). Search the three artifacts for existing `[Sync: <slug>]` task tags and revision notes. If one of them records the same drift, reuse its slug: this run is a re-run, and it updates what the earlier run wrote instead of adding a second copy (see the revision note rule below and 4.3 rule 5). Otherwise pick a slug no artifact uses yet.
+
 **Scope**: If scope flags were parsed from `$ARGUMENTS`, restrict edits to the selected artifacts and skip the others — `--spec-only` selects 4.1, `--plan-only` 4.2, `--tasks-only` 4.3. Omit the skipped artifacts from the Impact Map (Step 3) and the Sync Impact Report (Step 5). With no flag, run all three subsections.
 
 ### 4.1 Update Specification (`spec.md`)
 - **Acceptance Criteria**: Amend existing criteria or add new ones to reflect the shipped reality.
 - **User Scenarios**: Add missing scenarios discovered during implementation (e.g., specific edge cases).
-- **Revision Note**: Add a block at the bottom:
+- **Revision Note**: Add the note under a `## Revisions` heading at the end of the file, creating that heading if it does not exist:
   ```markdown
-  ### Revision: Implementation Sync [YYYY-MM-DD]
+  ## Revisions
+
+  ### Revision: Implementation Sync [YYYY-MM-DD] [Sync: SYNC_SLUG]
   - Reason: [Summary of drift reconciled]
+  - Approved: [drift items approved in Step 2]
+  - Touched: [IDs or headings of the entries amended]
   ```
+  If a revision note with the same `[Sync: SYNC_SLUG]` already exists, update that note (date, reason, approved items, touched entries) instead of adding another.
 
 ### 4.2 Update Plan (`plan.md`)
 - **Routing & Navigation**: Add any missing routes, endpoints, or UI wiring details.
@@ -163,15 +170,16 @@ This is the most critical step. Create remediation tasks to close the drift.
 If `tasks.md` does not exist and at least one task will be written, create it with a `## Phase 1: Remediation — Gap Report` heading first. Never create it for a run that writes no task.
 
 **Task Formatting**:
-`- [ ] T{NNN} [P] [US<N>] [Sync: Gap Report] {action verb} {what} in {exact/file/path.ext}`
+`- [ ] T{NNN} [P] [US<N>] [Sync: SYNC_SLUG] {action verb} {what} in {exact/file/path.ext}`
 
-Where `[P]` keeps its core spec-kit meaning — the task can run in parallel (different files, no dependencies on other remediation tasks). Omit it whenever ordering matters; never use it as a priority or urgency marker. `[US<N>]` is the optional user-story tag (same convention as core spec-kit and the `taskstoissues-jira` fan-out) — include it only when the remediation maps to an existing user story, otherwise omit it. The `[Sync: Gap Report]` tag is always included for traceability; place it among the leading bracket tags (as shown), keeping the file path last.
+Where `[P]` keeps its core spec-kit meaning — the task can run in parallel (different files, no dependencies on other remediation tasks). Omit it whenever ordering matters; never use it as a priority or urgency marker. `[US<N>]` is the optional user-story tag (same convention as core spec-kit and the `taskstoissues-jira` fan-out) — include it only when the remediation maps to an existing user story, otherwise omit it. The `[Sync: SYNC_SLUG]` tag is always included, so a re-run can find the tasks it wrote; place it among the leading bracket tags (as shown), keeping the file path last.
 
 **Rules for Tasks**:
 1. **Increment IDs**: Find the highest `T###` in `tasks.md`. Start new tasks from `max + 1`. If `tasks.md` has no existing `T###` task (e.g. it was just created above), start at `T001`. Never reuse or renumber.
 2. **Phase Placement**: Place new tasks under the relevant existing `## Phase <N>: <title>` block (e.g., `## Phase 3: User Story 1 - Settings Dashboard`). If no phase fits, append a new `## Phase <max+1>: Remediation — Gap Report` block at the end, where `<max>` is the highest existing phase number. Never introduce non-`## Phase` headings for tasks — downstream fan-out only processes `## Phase <N>:` blocks, so anything else is skipped.
 3. **Exact Paths**: Every task MUST include an exact file path where the change is needed.
 4. **Mandatory Integration Test**: If an approved item is a **Wiring & Navigation** gap, you MUST add a task for an Integration Test to verify it. When the scope flags exclude `tasks.md`, write no task: name the missing integration test under Outstanding Decisions in the Sync Impact Report instead.
+5. **Re-runs**: For each approved item, look for a task that already carries `[Sync: SYNC_SLUG]` and covers it. An open task (`- [ ]`) is updated in place and keeps its ID. A completed task (`- [x]`) is left unchanged and reported. Only items without such a task get new IDs.
 
 ---
 
@@ -191,9 +199,9 @@ Output the final report:
 
 ## New Remediation Tasks
 [List the new tasks added in the Step 4.3 line format, e.g.]
-- `T045` [P] [Sync: Gap Report] Add sidebar link in `src/components/Sidebar.tsx`
-- `T046` [Sync: Gap Report] Update router in `src/router/index.ts`
-- `T047` [Sync: Gap Report] Integration test: navigate to Settings in `tests/integration/navigation.test.ts`
+- `T045` [P] [Sync: settings-sidebar-route] Add sidebar link in `src/components/Sidebar.tsx`
+- `T046` [Sync: settings-sidebar-route] Update router in `src/router/index.ts`
+- `T047` [Sync: settings-sidebar-route] Integration test: navigate to Settings in `tests/integration/navigation.test.ts`
 [T046 and T047 omit `[P]` — the router change and its integration test depend on the wiring above them.]
 
 ## Outstanding Decisions
