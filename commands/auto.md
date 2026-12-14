@@ -96,7 +96,7 @@ It prints the status of the run, how many times each phase started, the last ver
 It also prints one `coverage:` line for each quality gate that ran. A line that does not say `full` reports a critique or a review of reduced coverage, with the command that installs the full one: copy that line as it is, as the first line of your summary.
 
 - **`completed`**: the spec was accepted, every task is done, every new or modified test passed locally, and a review took place.
-- **`failed`, with a `BLOCKED:` line**: the working tree had uncommitted changes, the alignment check could not read the PRD that the request points to, the preparation reached one of its limits, or the implementation could not start. Nothing was implemented on a spec that is not ready.
+- **`failed`, with a `BLOCKED:` line**: the working tree had uncommitted changes, the alignment check could not read the PRD that the request points to, the critique or the alignment phase printed no verdict line, the preparation reached one of its limits, or the implementation could not start. Nothing was implemented on a spec that is not ready.
 - **`failed`, with an `INCOMPLETE:` line**: the implementation ended with tasks left, a test without proof of a passing run, or no review. The reason is in `opsmill-implement-report.md`.
 - **`failed`, without one of these lines**: a phase could not complete. Name the step and quote the error. The result gives only an exit code for an agent phase, such as `Command exited with code 1`: read the end of the output file of the background command, above the `Status:` line, and quote the error that the phase printed there.
 
