@@ -59,6 +59,7 @@ This is a safety net. It does not match the depth of the plugin or of the review
 
 - **High severity:** fix them. Fix a small, local change yourself. Dispatch a clean-context subagent when the fix spans several files or needs significant understanding of the code.
 - **Lower severity:** record them, without fixing them.
+- **After the fixes**, run the tests that cover the files the fixes changed, and the tests that the fixes added or modified, with the project's runner, then its formatters and linters. A fix that breaks a test is not done: correct it, or revert it and mark its finding `deferred` with the reason. Every test that the fixes added or modified gets a row in the test table of the `## Review` section, with the same columns and rules as the chunks: `MISSING` in "Passed at" when it did not pass or could not run.
 
 ### 4. Record the result
 
@@ -72,7 +73,14 @@ Why not a full review: <reason when the mode is fallback or none, else n/a>
 
 | Severity | File | Line | Summary | Fixed or deferred |
 |----------|------|------|---------|-------------------|
+
+Tests after the fixes: <the test command and its result, or "no fix">
+
+| Test id | Type (unit/integration/e2e) | Run command | Passed at (ISO 8601) | Environment context | Verbatim pass line |
+|---------|-----------------------------|-------------|----------------------|---------------------|--------------------|
 ```
+
+When the fixes added or modified no test, write `No new or modified tests in the review.` in place of the test table.
 
 Invoke the `speckit-checkpoint-commit` skill to commit the fixes and the ledger. The workflow commits anything that you leave uncommitted.
 
