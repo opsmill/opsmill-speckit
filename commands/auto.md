@@ -45,7 +45,7 @@ Otherwise, start a new run. When the user input is empty, stop and ask the user 
    specify workflow run opsmill-auto -i "spec=$(cat <path of the request file>)"
    ```
 
-   Start it as a **background** shell command: a run takes a quarter of an hour or more, more than a foreground command may take.
+   Start it as a **background** shell command: a run takes a quarter of an hour or more, more than a foreground command may take. Do not redirect its output into the repository: a file in the working tree stops the run at its clean-tree check, or ends up in the commit of a phase. Leave it in the output file that the harness keeps for a background command, or write it to your scratchpad directory or the system temporary directory.
 
 Each phase is a separate agent process, which does not inherit the approvals of this session. It can use only the tools allowed beforehand: in the `permissions.allow` list of the Claude Code settings (`.claude/settings.json` or `.claude/settings.local.json` of the repo, or `~/.claude/settings.json`), or in `SPECKIT_INTEGRATION_CLAUDE_EXTRA_ARGS`, for example `--allowedTools Read Edit Write Glob Grep Skill Task TodoWrite 'Bash(git:*)'` plus the commands that run the repo's tests. The opsmill-speckit README lists what the phases need. A phase that is refused the commands that run the tests cannot prove that they pass, and the run ends `INCOMPLETE`.
 
@@ -62,6 +62,8 @@ Watch the output of the command for the lines that match this pattern, and for n
 In Claude Code, that is the `Monitor` tool on the output file of the background command, with `grep -E --line-buffered` and this pattern. Do not add words such as `error` or `failed` to the pattern: the phases write them in their own text, and each match would interrupt you for nothing.
 
 In Claude Code, give the `Monitor` the longest duration it accepts, 30 minutes (`timeout_ms: 1800000`): in a session in the default permission mode, the user approves each watch that you start. The watch can still end before the run does. Start it again without reporting a phase twice or missing one: list the matching lines that the file already holds with `grep -nE '<pattern>' <output file>`, report those that you have not reported yet, then watch `tail -n +<line number of the last match plus 1> -f <output file>` with the same `grep`. Tell the user in one short line that the watch restarted, since they may be asked to approve it.
+
+In a session that ends as soon as you stop, such as a `claude -p` session, a watch cannot wake you: the session ends when you wait for it, and the background run ends with it. There, wait in the foreground instead: run `until grep -q '^Status:' <output file>; do sleep 20; done` as a foreground command with the longest timeout it accepts, and run it again each time it times out. When it returns, report the phases from `grep -nE '<pattern>' <output file>`, then go to step 4.
 
 Each line that the pattern lets through, except the `Status:` line, is the start of a phase. Tell the user which phase started, in one short line:
 
