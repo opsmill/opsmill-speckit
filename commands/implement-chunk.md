@@ -18,7 +18,11 @@ The user input above is the spec directory. It holds `spec.md`, `plan.md` and `t
 
 ### 1. Choose the chunk
 
-Read `tasks.md` end to end. The chunk is **the first phase heading that still has an unticked task** (`- [ ]`), limited to its unticked tasks.
+Read `tasks.md` end to end, then `<spec-dir>/opsmill-implement-ledger.md` when it exists. The chunk is **the first phase heading that still has an unticked task** (`- [ ]`), limited to its unticked tasks, leaving out the tasks that an earlier chunk of this run recorded as `❌ blocked`.
+
+- The chunks of this run are the `## Chunk:` sections after the last `## Review` section of the ledger, or all of them when it has none. A run that picks up an earlier one tries the blocked tasks of that run again.
+- Leave out also an unticked task that depends on a blocked one, and record it as `❌ blocked` with that reason.
+- When every unticked task is left out, write that as your whole output and stop: the workflow then ends the loop.
 
 - If that phase has more than about 10 unticked tasks, or touches more than about 15 files, take only a cohesive first part of it: one module, or one contract test. A later pass takes the rest.
 - Keep the order of `tasks.md`. Tasks without a `[P]` marker run in their original order. You may run `[P]` tasks of the chunk in parallel.
@@ -32,7 +36,7 @@ Read `tasks.md` end to end. The chunk is **the first phase heading that still ha
 4. **Local-pass policy.** Every test that the chunk adds or modifies (unit, integration, and E2E when the project can run them locally) MUST be observed to pass locally at least once. A clean lint or type check is not a substitute. When a kind of test cannot run locally in this project, say so and explain why.
 5. Run the project's formatters and linters.
 6. **Pull request.** Never push the branch, and never open, edit or comment on a pull request: the implementation does not handle the pull request.
-7. **Live stacks.** The user authorizes this phase to build images, start, stop and remove local Docker stacks, and to run scenarios against them, without asking. When a task needs a running application, run it: do not leave it blocked for lack of approval. The approval rules match the first word of a command, so never put a variable assignment before a command (`X=1 docker compose …` is refused). Pass variables with `docker compose --env-file <file>` or `uv run --env-file <file> invoke …`, both of which are allowed. Starting a stack through the project's `invoke` tasks is allowed too and does not bypass any approval. Stop and remove every stack that you started before the chunk ends, and delete the files that you created for it (`rm` is allowed).
+7. **Live stacks.** When a task needs a running application, such as a local Docker stack, start it and run the scenarios against it with the commands that the permission settings of this run allow. Those settings are the only approval: a command that they refuse is a blocker, which you record as the reason of the task, and you do not retry it in another form to get past the refusal. Stop and remove every stack that you started before the chunk ends, and delete the files that you created for it. Do not stop or remove a stack that you did not start.
 8. Tick (`[X]`) in `tasks.md` each task of the chunk that is complete. Leave a task unticked when it is partial or blocked. The workflow reads these checkboxes: it ends the loop when a chunk ticks no task.
 
 ### 3. Record the result
@@ -54,7 +58,7 @@ Lint and format: <status>
 ```
 
 - One test row for every new or modified test, with the exact command, the wall-clock time of the passing run, the environment context that matters to reproduce it (or `n/a`), and the pass line as the runner printed it.
-- A test that you wrote and could not run has `MISSING` in "Passed at", and its task is `⚠️ partial` or `❌ blocked`, never `✅ done`.
+- A new or modified test that you could not run, or that did not pass, has `MISSING` in "Passed at", and its task is `⚠️ partial` or `❌ blocked`, never `✅ done`. Only the E2E case below is an exception.
 - An E2E test that this project cannot run locally has `deferred — local E2E not supported` in "Passed at", and the CI command in "Run command".
 - When the chunk added or modified no test, write `No new or modified tests in this chunk.` in place of the test table.
 

@@ -70,7 +70,7 @@ lists the version of every bundle and component in each release.
 
 ## Requires
 
-- Spec Kit 1.2.4 or later. CI installs both bundles on that version for each
+- Spec Kit 1.2.6 or later. CI installs both bundles on that version for each
   pull request, and on the latest Spec Kit every week.
 - `check-prerequisites.sh` (shipped by spec-kit core; present at
   `.specify/scripts/bash/check-prerequisites.sh` in any spec-kit-initialized
@@ -175,7 +175,7 @@ In a repo that installed opsmill-speckit 1.4.1 or earlier component by component
 
 1. Remove the `review` extension if the repo has it. It does not install on
    Spec Kit 1.x: `specify extension remove review`.
-2. Upgrade the CLI to Spec Kit 1.2.4 or later, for example with
+2. Upgrade the CLI to Spec Kit 1.2.6 or later, for example with
    `uv tool install specify-cli --force`, then run
    `specify integration upgrade claude`.
 3. Remove the components of 1.4.1 or earlier that the repo has (`specify extension list` and
@@ -242,11 +242,14 @@ previous Spec Kit CLI.
   critique, tasks, then a check of the spec against the request. It commits
   after each phase. The workflow file states when a phase is repeated, and how
   often:
+  - It stops before the first phase when the working tree has uncommitted
+    changes.
   - Plan and critique are repeated while the critique verdict is `RETHINK`,
     three passes at most.
   - The whole pass is repeated while the check finds significant drift between
     the spec and the request, with two remediation passes at most.
-  - At a limit, the run stops with an error.
+  - At a limit, the run stops with an error. It also stops when the check
+    cannot read the PRD that the request points to.
 - `opsmill-implement` implements a spec directory in one step per phase: one
   step per chunk of `tasks.md`, each in its own agent process, then one review
   and one report.

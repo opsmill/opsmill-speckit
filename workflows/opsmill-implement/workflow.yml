@@ -2,12 +2,12 @@ schema_version: "1.0"
 workflow:
   id: "opsmill-implement"
   name: "OpsMill implementation"
-  version: "1.0.1"
+  version: "1.0.2"
   author: "opsmill"
   description: "Implements the tasks of a spec directory chunk by chunk, reviews the result, then writes a report. Each phase is one step, and the workflow sets when the chunk step is repeated and how often."
 
 requires:
-  speckit_version: ">=1.2.4"
+  speckit_version: ">=1.2.6"
   integrations:
     any:
       - "claude"
@@ -36,9 +36,11 @@ steps:
   # records, so that its review covers the work of both runs.
   - id: base
     type: shell
+    env:
+      SPEC_DIR: "{{ inputs.spec_dir }}"
     run: >-
       b=$(sed -n 's/^Base commit: \([0-9a-f]\{7,40\}\)$/\1/p'
-      '{{ inputs.spec_dir }}/opsmill-implement-ledger.md' 2>/dev/null | head -n 1);
+      "$SPEC_DIR/opsmill-implement-ledger.md" 2>/dev/null | head -n 1);
       if [ -n "$b" ] && git merge-base --is-ancestor "$b" HEAD 2>/dev/null;
       then printf '%s' "$b"; else git rev-parse HEAD | tr -d '\n'; fi
 
@@ -46,8 +48,10 @@ steps:
   # when the working tree holds changes that would end up in the review.
   - id: preflight
     type: shell
+    env:
+      SPEC_DIR: "{{ inputs.spec_dir }}"
     run: >-
-      d='{{ inputs.spec_dir }}';
+      d=$SPEC_DIR;
       for f in spec.md plan.md tasks.md; do
       test -f "$d/$f" || { echo "BLOCKED: $d/$f is missing" >&2; exit 1; };
       done;
@@ -56,12 +60,18 @@ steps:
 
   # The ledger outlives a run that does not end DONE: the report phase deletes
   # it only then. It starts with the base commit, which the next run reads.
+  # When the recorded base commit is no longer an ancestor of HEAD, for example
+  # after a rebase, the ledger takes the base commit of this run.
   - id: ledger
     type: shell
+    env:
+      SPEC_DIR: "{{ inputs.spec_dir }}"
+      BASE: "{{ steps.base.output.stdout }}"
     run: >-
-      l='{{ inputs.spec_dir }}/opsmill-implement-ledger.md';
-      grep -q '^Base commit: ' "$l" 2>/dev/null
-      || printf '# Implementation ledger\n\nBase commit: %s\n' '{{ steps.base.output.stdout }}' > "$l"
+      l="$SPEC_DIR/opsmill-implement-ledger.md";
+      if grep -q '^Base commit: ' "$l" 2>/dev/null;
+      then sed -i.bak "s/^Base commit: .*/Base commit: $BASE/" "$l" && rm -f "$l.bak";
+      else printf '# Implementation ledger\n\nBase commit: %s\n' "$BASE" > "$l"; fi
 
   # One chunk of tasks.md per pass, each in its own agent process. The pass is
   # repeated while tasks.md has unticked tasks and the last chunk ticked at
@@ -73,7 +83,9 @@ steps:
     steps:
       - id: before
         type: shell
-        run: "{ grep -c '^[[:space:]]*- \\[ \\]' '{{ inputs.spec_dir }}/tasks.md' || true; } | tr -d '\\n'"
+        env:
+          SPEC_DIR: "{{ inputs.spec_dir }}"
+        run: "{ grep -c '^[[:space:]]*- \\[ \\]' \"$SPEC_DIR/tasks.md\" || true; } | tr -d '\\n'"
       - id: chunk
         command: speckit.opsmill.implement-chunk
         integration: "{{ inputs.integration }}"
@@ -84,7 +96,9 @@ steps:
         run: "git add -A && (git diff --cached --quiet || git commit -q -m 'implement: changes that the chunk left uncommitted')"
       - id: left
         type: shell
-        run: "{ grep -c '^[[:space:]]*- \\[ \\]' '{{ inputs.spec_dir }}/tasks.md' || true; } | tr -d '\\n'"
+        env:
+          SPEC_DIR: "{{ inputs.spec_dir }}"
+        run: "{ grep -c '^[[:space:]]*- \\[ \\]' \"$SPEC_DIR/tasks.md\" || true; } | tr -d '\\n'"
 
   # One review of everything since the base commit. The review fixes its
   # high-severity findings.
@@ -109,14 +123,27 @@ steps:
     run: "git add -A && (git diff --cached --quiet || git commit -q -m 'report: implementation and review report')"
 
   # The run stops here, with an error, when tasks are left, when a test has no
-  # proof of a passing run, or when no review took place.
+  # proof of a passing run, or when no review took place. Only the last line
+  # of the report counts: its text may quote a status.
   - id: not-done
-    type: if
-    condition: "{{ not (steps.report.output.stdout | contains('STATUS: DONE | SPEC_DIR:')) }}"
-    then:
-      - id: stop-on-incomplete
-        type: shell
-        run: "echo 'INCOMPLETE: the implementation did not end with STATUS: DONE; see opsmill-implement-report.md in the spec directory' >&2; exit 1"
+    type: shell
+    env:
+      REPORT: "{{ steps.report.output.stdout }}"
+    run: >-
+      printf '%s\n' "$REPORT" | awk 'NF { last = $0 } END { print last }'
+      | grep -q '^STATUS: DONE | SPEC_DIR: '
+      || { echo 'INCOMPLETE: the implementation did not end with STATUS: DONE; see opsmill-implement-report.md in the spec directory' >&2; exit 1; }
+
+  # The run also stops when tasks.md has unticked tasks, even when the report
+  # says DONE.
+  - id: tasks-left
+    type: shell
+    env:
+      SPEC_DIR: "{{ inputs.spec_dir }}"
+    run: >-
+      n=$(grep -c '^[[:space:]]*- \[ \]' "$SPEC_DIR/tasks.md");
+      [ "${n:-0}" -eq 0 ]
+      || { echo 'INCOMPLETE: tasks.md has unticked tasks, although the report ends with STATUS: DONE' >&2; exit 1; }
 
 outputs:
   # Reached only when every task is done, every new test passed, and a review

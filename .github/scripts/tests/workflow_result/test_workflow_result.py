@@ -41,6 +41,29 @@ class TestStopReason:
         assert "BLOCKED: the specify phase wrote no spec.md" in output.splitlines()
         assert "Traceback" not in output
 
+    def test_keeps_a_quote_from_the_input(self, tmp_path):
+        stderr = "BLOCKED: x'; touch PWNED; echo '/spec.md is missing\n"
+        state = {
+            "status": "failed",
+            "step_results": {"preflight": {"output": {"stderr": stderr}}},
+        }
+        assert stderr.strip() in run(tmp_path, state).splitlines()
+
+
+class TestMissingVerdict:
+    def test_quotes_the_end_of_a_phase_output_without_verdict(self, tmp_path):
+        state = {
+            "status": "failed",
+            "step_results": {
+                "critique": {"output": {"stdout": "Reading the plan.\nRan out of time."}}
+            },
+        }
+        lines = run(tmp_path, state).splitlines()
+        assert (
+            "critique -> no verdict line; the output of the phase ends: Ran out of time."
+            in lines
+        )
+
 
 class TestLog:
     def test_reports_the_lines_it_cannot_read(self, tmp_path):
@@ -52,3 +75,35 @@ class TestLog:
             "error: .specify/workflows/runs/r1/log.jsonl has 2 lines that are not JSON, "
             "left out of the phase counts: 2, 4"
         ) in lines
+
+
+class TestNestedVerdicts:
+    def test_lists_each_pass_in_the_order_of_the_run(self, tmp_path):
+        fallback = "CRITIQUE_VERDICT: PROCEED | CRITIQUE: fallback"
+        extension = "CRITIQUE_VERDICT: PROCEED | CRITIQUE: extension"
+
+        def critique(stdout: str) -> dict:
+            return {"nodes": [{"result": {"output": {"stdout": stdout}}}]}
+
+        design = {
+            "children": [
+                {"source": "- id: critique\n", **critique(fallback)},
+                critique(extension),
+            ]
+        }
+        prep = {
+            "binding": {"definition": "steps:\n- id: design\n"},
+            "result": {"output": {"critique": extension}},
+            "children": [{"nodes": [design]}],
+        }
+        state = {
+            "status": "failed",
+            "step_results": {"prep": {"output": {"critique": extension}}},
+            "execution": {"sequence": {"source": "- id: prep\n", "nodes": [prep]}},
+        }
+        lines = run(tmp_path, state).splitlines()
+        assert lines[1:4] == [
+            f"prep.design.critique -> {fallback}",
+            f"prep.design.critique -> {extension}",
+            "coverage: critique full (extension)",
+        ]

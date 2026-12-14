@@ -6,4 +6,4 @@ It replaces the [`infrahub` preset](https://github.com/opsmill/infrahub/tree/4d9
 
 ## Install
 
-Installed by the `opsmill-jira` bundle, which also installs the git extension: see [Install](../../README.md#install) in the repo README. In a repo that has the `infrahub` preset, remove it first with `specify preset remove infrahub`.
+Installed by the `opsmill-jira` bundle, which also installs the git extension: see [Install](https://github.com/opsmill/opsmill-speckit#install) in the repo README. In a repo that has the `infrahub` preset, remove it first with `specify preset remove infrahub`.

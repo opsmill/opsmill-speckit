@@ -42,6 +42,8 @@ Both signals are written by `specify extension add` itself, and neither is harne
 
 **`CRITIQUE_MODE: fallback`.** Dispatch **one** clean-context subagent to run the same dual-lens critique. Brief it self-contained: absolute paths to `spec.md`, `plan.md`, and the resolved project context files, plus the required return shape — findings tagged 🎯 Must-Address, 💡 Recommendation, or 🤔 Question, and a verdict of `PROCEED` or `RETHINK`. Findings only: the subagent must not edit the spec or plan.
 
+Write what it returns to `<feature directory>/critiques/critique-<UTC timestamp, YYYYMMDD-HHMMSS>.md`, as the extension does: the findings with their tags, then the verdict. The plan phase that follows a `RETHINK` reads the latest report of that folder, and a later critique reads the earlier ones.
+
 **`CRITIQUE_MODE: none`.** Skip the critique. Never describe the run as critiqued, and do not substitute an unstructured reread of `spec.md` for the critique. The verdict is `PROCEED`.
 
 **Handle the findings**, in `extension` and `fallback` modes alike:

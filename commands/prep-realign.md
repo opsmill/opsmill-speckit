@@ -22,7 +22,7 @@ The feature directory is the `feature_directory` recorded in `.specify/feature.j
 
 1. Read `alignment-check.md` in the feature directory: its findings list what the spec must fix.
 2. Invoke the `speckit-specify` skill with an augmented input that holds:
-   - the original request (and the body of the PRD when the request is a URL);
+   - the original request, and the body of each PRD that the request links to: fetch it again with the harness's web fetch tool (in Claude Code: `WebFetch`), since the alignment check kept only its findings, and take only the requirements from it. When the fetch fails, do not look for the PRD elsewhere, on disk or through other commands: say so in your output and work from the findings of `alignment-check.md` alone;
    - an explicit list of the drift findings to fix: requirements to add, off-scope items to remove, changed semantics to revert, dropped acceptance criteria to restore.
 3. The skill must update the existing `spec.md` in place: same feature directory, same branch. Do not create a second spec.
 

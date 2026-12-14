@@ -27,17 +27,17 @@ Do not change the code, the tests or `tasks.md`.
 Write `<spec-dir>/opsmill-implement-report.md` with:
 
 1. **Header** — feature name, spec directory, base commit, head commit. Mark the run `INCOMPLETE` here when one of the blocking rules below applies.
-2. **Chunk-by-chunk ledger** — for each chunk section of the ledger, in order: the chunk name, the number of tasks, the outcome counts (✅ / ⚠️ / ❌), the commits that hold its work (from `git log`), and the decisions it flagged.
+2. **Chunk-by-chunk ledger** — for each chunk section of the ledger, in order: the chunk name, the number of tasks, the outcome counts (✅ / ⚠️ / ❌), the commits that hold its work (from `git log`), the decisions it flagged, and its lint and format status.
 3. **Tasks not completed** — the task IDs still unticked in `tasks.md`, each with the reason that the ledger gives. Empty when every task is ticked.
-4. **Local-pass evidence (REQUIRED)** — one table with every test row of the ledger:
+4. **Local-pass evidence (REQUIRED)** — one table with every test row of the ledger, those of the chunks and those of the last `## Review` section:
 
    | Test id | Type (unit/integration/e2e) | Run command | Passed at (ISO 8601) | Environment context | Verbatim pass line |
    |---------|-----------------------------|-------------|----------------------|---------------------|--------------------|
 
-   - A test without evidence keeps `MISSING — see chunk <name>` in "Passed at", and also appears in section 3 as a blocker. Never leave it out.
+   - A test without evidence keeps `MISSING — see chunk <name>` (or `MISSING — see review`) in "Passed at", and also appears in section 3 as a blocker. Never leave it out.
    - A `deferred — local E2E not supported` row stays as it is, and is called out in section 6.
-   - When no chunk added or modified a test, write `n/a — no new or modified tests in this implementation` in place of the table.
-5. **Review findings** — open with the `Review mode:` line of the ledger. In `fallback` and `none` mode, follow it with the install hint: `/plugin install pr-review-toolkit@claude-plugins-official` in Claude Code. Then the findings table, with which findings were fixed and which were deferred. In `none` mode, write `n/a — no review performed` in place of the table. When the ledger has no review section, the mode is `none`.
+   - When no chunk and no review fix added or modified a test, write `n/a — no new or modified tests in this implementation` in place of the table.
+5. **Review findings** — open with the `Review mode:` and `Simplification pass:` lines of the ledger. In `fallback` and `none` mode, follow it with the install hint: `/plugin install pr-review-toolkit@claude-plugins-official` in Claude Code. Then the findings table, with which findings were fixed and which were deferred. In `none` mode, write `n/a — no review performed` in place of the table. When the ledger has no review section, the mode is `none`.
 6. **Autonomous decisions** — the judgment calls that the user might want to revisit: decisions flagged by the chunks, blocked tasks, deferred E2E tests, the triage of the review findings. A review mode other than `plugin` or `command` MUST appear here, with its reason.
 7. **Suggested next steps** — for example "open a PR", "run `speckit.opsmill.implement` again to retry the 2 blocked tasks", "address the deferred review findings".
 

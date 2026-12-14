@@ -194,10 +194,11 @@ class ScriptsExist:
 class Override:
     """A command that a preset replaces holds the preset's text."""
 
-    # spec-kit rewrites these on install: placeholders such as {SCRIPT}, and
-    # project-rooted paths such as /memory/, which become .specify/memory/.
+    # spec-kit rewrites these on install: placeholders such as {SCRIPT},
+    # project-rooted paths such as /memory/, which become .specify/memory/,
+    # and command tokens such as __SPECKIT_COMMAND_PLAN__.
     REWRITTEN: ClassVar[re.Pattern] = re.compile(
-        r"[${}]|(?<![\w.-])/(?:memory|scripts|templates)/"
+        r"[${}]|(?<![\w.-])/(?:memory|scripts|templates)/|__SPECKIT_\w+__"
     )
 
     project: Project
