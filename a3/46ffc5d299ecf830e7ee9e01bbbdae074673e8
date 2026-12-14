@@ -1,0 +1,21 @@
+.github/scripts/tests/workflows/test_stop_steps.py
+  s_1f6dfe11dae3e2::t_289281358feefb 77-79
+  s_1f6dfe11dae3e2::t_5b1c5fcc5b4bd4 1-76
+  s_1f6dfe11dae3e2::t_c535aeea38d64a 80-92
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a346ffc5d299ecf830e7ee9e01bbbdae074673e8",
+  "prompts": {},
+  "sessions": {
+    "s_1f6dfe11dae3e2": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "01838f4f-e770-4418-b399-a6f4888cdbe4",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Pol Michel <polmichel29@gmail.com>"
+    }
+  }
+}
