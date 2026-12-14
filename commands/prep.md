@@ -48,7 +48,7 @@ The command prints one line when a step starts, such as `▸ [plan] speckit.plan
 Watch the output of the command for the lines that match this pattern, and for nothing else:
 
 ```text
-▸ \[([a-z-]+:)*(specify|realign|plan|replan|critique|tasks|align)(:[0-9]+)?\]|^Status: 
+▸ \[([a-z-]+:)*(specify|realign|plan|plan-after-realign|replan|critique|tasks|align)(:[0-9]+)?\]|^Status:
 ```
 
 In Claude Code, that is the `Monitor` tool on the output file of the background command, with `grep -E --line-buffered` and this pattern. Do not add words such as `error` or `failed` to the pattern: the phases write them in their own text, and each match would interrupt you for nothing.
@@ -62,6 +62,7 @@ Each line that the pattern lets through, except the `Status:` line, is the start
 | `specify` | Writing the spec |
 | `realign` | Correcting the spec after the alignment check found drift (a remediation pass) |
 | `plan` | Planning |
+| `plan-after-realign` | Updating the plan to match the corrected spec, in a remediation pass |
 | `replan` | Reworking the plan after a `RETHINK` critique |
 | `critique` | Critique of the spec and the plan |
 | `tasks` | Generating the tasks |
