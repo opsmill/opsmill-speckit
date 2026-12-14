@@ -157,12 +157,14 @@ steps:
           - id: before_tasks
             type: shell
             run: "git rev-parse HEAD | tr -d '\\n'"
-          # The implementation does not handle the pull request.
+          # The implementation does not handle the pull request. tasks.md
+          # holds one phase per pull request, which opsmill-implement puts on
+          # its own stacked branch.
           - id: tasks
             command: speckit.tasks
             integration: "{{ inputs.integration }}"
             input:
-              args: "Create no task that pushes the branch or opens, edits or comments on a pull request: the implementation does not handle the pull request."
+              args: "Create no task that pushes the branch or opens, edits or comments on a pull request: the implementation does not handle the pull request.\n\nDeliver the feature as pull requests that a reviewer can read. Group every task into phases with the heading `## Phase <N>: PR <letter> — <title>`, one phase per pull request, with the letters A, B, C and so on in delivery order, and no other phase: put the setup and foundational tasks in the first pull request that needs them. Under each heading, write:\n\n- a `**Base:**` line: the trunk branch in backticks, as in **Base:** `develop`, for a pull request that starts from the trunk, or the letter of the pull request that it stacks on, as in **Base:** A;\n- an `**Estimate:**` line with the number of changed lines that you expect, tests included, as in **Estimate:** 250 changed lines;\n- one paragraph that states the scope of the pull request;\n- its tasks.\n\nRules:\n\n- Keep each pull request under about 400 changed lines, tests included. Split a larger one into stacked pull requests along cohesive seams, for example the storage, then its callers.\n- A pull request that depends on no other starts from the trunk, isolated. The others form a stack in dependency order, each on the pull request that it needs.\n- Add a changelog or towncrier task only to the pull requests whose change a user can notice, never to every pull request.\n- No pull request may leave the product in a broken state before a later one lands. For example, copy data to its new place before a later pull request deletes its old source."
           - id: commit-tasks
             type: shell
             run: "git add -A && (git diff --cached --quiet || git commit -q -m 'tasks: generate the tasks')"
