@@ -15,7 +15,7 @@ $ARGUMENTS
 ## Prerequisites
 
 - Verify Git is available by running `git rev-parse --is-inside-work-tree 2>/dev/null`
-- If Git is not available, warn the user and skip branch creation
+- If Git is not available, warn the user with `[specify] Warning: Git repository not detected; skipped branch creation`, and do not run the git command of Step 3. Still resolve the ticket ID, generate the short name and construct the branch name, then report the Output, so that callers can reference `BRANCH_NAME` and `FEATURE_NUM`
 
 ## Step 1: Resolve Ticket Reference
 
