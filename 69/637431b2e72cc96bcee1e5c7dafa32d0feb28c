@@ -1,0 +1,23 @@
+presets/taskstoissues-jira/README.md
+  s_1f6dfe11dae3e2::t_6441120f50bc89 29,43
+presets/taskstoissues-jira/commands/speckit.taskstoissues.md
+  s_1f6dfe11dae3e2::t_7be4a48580ecb8 14-15,69,71,80,82,85,91,96,113,116-118,140,154-156,160
+presets/taskstoissues-jira/templates/jira.example.yml
+  s_1f6dfe11dae3e2::t_8ecc603bdef231 20
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "69637431b2e72cc96bcee1e5c7dafa32d0feb28c",
+  "prompts": {},
+  "sessions": {
+    "s_1f6dfe11dae3e2": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "01838f4f-e770-4418-b399-a6f4888cdbe4",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Pol Michel <polmichel29@gmail.com>"
+    }
+  }
+}
