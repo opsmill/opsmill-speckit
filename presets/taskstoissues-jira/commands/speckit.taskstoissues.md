@@ -58,7 +58,7 @@ You **MUST** consider the user input before proceeding (if not empty).
      > If `dev/jira.yml` does not exist, abort with: `> dev/jira.yml not found. Copy .specify/presets/taskstoissues-jira/templates/jira.example.yml to dev/jira.yml at the repo root, fill in every REQUIRED field, and commit before re-running.`
 
      > [!CAUTION]
-     > If any required top-level key is missing from `dev/jira.yml`, abort with: `> dev/jira.yml is missing required key '<key>'. See .specify/presets/taskstoissues-jira/templates/jira.example.yml for the full schema.` Do not silently default.
+     > Check each required key by its full path, including the nested ones (`custom_fields.epic_link`, `custom_fields.team`, `team.name`), before any Atlassian call. If a required key is missing or empty, abort with: `> dev/jira.yml is missing required key '<key>'. See .specify/presets/taskstoissues-jira/templates/jira.example.yml for the full schema.` Do not silently default.
 
      > [!CAUTION]
      > If `default_project_key` still equals the example placeholder `PROJ`, abort with: `> dev/jira.yml still has placeholder default_project_key 'PROJ'. Set it to your repo's Jira project key before re-running.`
