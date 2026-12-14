@@ -18,7 +18,11 @@ RUNS = Path(".specify/workflows/runs")
 WORKFLOWS = Path(".specify/workflows")
 # A line such as `ALIGNMENT: ALIGNED` or `STATUS: DONE | SPEC_DIR: ...`.
 VERDICT = re.compile(r"^[A-Z][A-Z_]*: \S")
-# What a stop step of a workflow prints before it ends the run.
+# What a stop step of a workflow prints before it ends the run, as its output
+# records it: up to the end of the line, which may quote an input such as a
+# spec directory.
+PRINTED = re.compile(r"\b(?:BLOCKED|INCOMPLETE): [^\n]*")
+# The same message as the workflow file writes it, between shell quotes.
 STOP = re.compile(r"\b(?:BLOCKED|INCOMPLETE): [^'\"\n]*")
 # For each quality gate: the verdict line that holds its mode, the modes that
 # give a full check, and how to get a full check.
@@ -194,7 +198,7 @@ def stop_reasons(state: dict) -> list[str]:
     recorded = [
         match.group(0).strip()
         for result in state.get("step_results", {}).values()
-        for match in STOP.finditer(
+        for match in PRINTED.finditer(
             str((result.get("output") or {}).get("stderr") or "")
         )
     ]
