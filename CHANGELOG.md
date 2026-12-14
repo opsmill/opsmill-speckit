@@ -13,6 +13,113 @@ Before 1.5.0 there were no bundles: each tag released the extension at the
 tag's version, and the presets shared one collection version, 1.0.0 in
 `v1.1.0`, 1.1.0 in `v1.2.0` and 1.2.0 in `v1.4.0`.
 
+## [1.6.0] - Unreleased
+
+A feature reaches review as a stack of small pull requests: `tasks.md` holds
+one phase per pull request, `opsmill-implement` puts each phase on its own
+branch with `gh stack`, and a tracking page draws the stack.
+
+| Bundle or component | Kind | Version | Source |
+|---|---|---|---|
+| `opsmill-sdd` | bundle | 1.1.0 | opsmill-speckit |
+| `opsmill-jira` | bundle, includes `opsmill-sdd` | 1.1.0 | opsmill-speckit |
+| `opsmill` | extension | 1.6.0 | opsmill-speckit |
+| `critique-opsmill` | preset | 1.5.1 | opsmill-speckit |
+| `jira-branch` | preset | 1.5.1 | opsmill-speckit |
+| `reconcile-opsmill` | preset | 1.5.1 | opsmill-speckit |
+| `taskstoissues-jira` | preset | 1.6.0 | opsmill-speckit |
+| `opsmill-prep` | workflow, in `opsmill-sdd` | 1.1.0 | opsmill-speckit |
+| `opsmill-implement` | workflow, in `opsmill-sdd` | 1.1.0 | opsmill-speckit |
+| `opsmill-auto` | workflow, in `opsmill-sdd` | 1.1.0 | opsmill-speckit |
+| `checkpoint` | extension | 1.0.0 | [aaronrsun/spec-kit-checkpoint](https://github.com/aaronrsun/spec-kit-checkpoint/releases/tag/v1.0.0) |
+| `critique` | extension | 1.0.0 | [arunt14/spec-kit-critique](https://github.com/arunt14/spec-kit-critique/releases/tag/v1.0.0) |
+| `reconcile` | extension | 1.3.1 | [stn1slv/spec-kit-reconcile](https://github.com/stn1slv/spec-kit-reconcile/releases/tag/v1.3.1) |
+| `git` | extension, in `opsmill-jira` | 1.0.1 | ships with Spec Kit |
+
+### opsmill-prep 1.1.0
+
+#### Changed
+- The tasks phase groups `tasks.md` into one phase per pull request, with the
+  heading `## Phase <N>: PR <letter> — <title>`. Each phase has a `**Base:**`
+  line (the trunk, or the letter of the pull request it stacks on), an
+  `**Estimate:**` line, a scope paragraph and its tasks.
+- The tasks phase keeps each pull request under about 400 changed lines,
+  tests included, and starts a pull request that depends on no other from the
+  trunk. It adds a changelog task only to the pull requests whose change a
+  user can notice, and leaves no pull request that breaks the product before a
+  later one lands.
+
+### opsmill-implement 1.1.0
+
+#### Added
+- A `tasks.md` with pull request phases is implemented one phase per branch,
+  managed with `gh stack`: `gh stack init --base <feature branch> <branch>`
+  for the first pull request of a stack or an isolated one, `gh stack add
+  <branch>` for the next one. Each phase gets its own chunks, one review of
+  its diff and its own report. The run never pushes.
+- The `phase` input limits the run to one pull request phase, for example
+  `A`. Without it, the run implements the phases that have open tasks one after
+  the other, and stops after a phase whose report is not `DONE`.
+
+#### Changed
+- The run stops with a `BLOCKED:` line when `tasks.md` has pull request phases
+  and `gh stack` is not installed, mixes pull request phases with other
+  phases, or stacks a pull request on a later one. It also stops when the
+  `phase` input names no phase, or when a pull request stacks on one that is
+  not implemented yet.
+
+### opsmill-auto 1.1.0
+
+#### Added
+- The `phase` input, which the run passes to `opsmill-implement`.
+
+### opsmill 1.6.0
+
+#### Added
+- `scripts/python/pr_stack.py` puts each pull request phase on its branch,
+  counts the open tasks of a phase, lists the pull requests of a feature, and
+  writes the tracking page.
+- `/speckit.opsmill.implement` and `/speckit.opsmill.auto` show a tracking
+  page of the stack: the trunk, the feature branch, and each pull request as a
+  block on its base, with its branch, Jira key, tasks, changed lines against
+  the estimate, and state. In Claude Code they publish it as an Artifact,
+  updated at the same URL after each phase; with another agent they give the
+  path of the file. The page never stops a run.
+
+#### Changed
+- `/speckit.opsmill.implement` takes a pull request phase in its input, for
+  example `PR B`.
+- The chunk phase implements the tasks of one pull request phase, on the
+  branch that the workflow checked out, and runs no `gh stack` command.
+- The report phase covers one pull request phase. Its last section lists the
+  pull requests of the feature in stack order, with their branch, base,
+  changed lines, estimate and changelog task, and tells the user to publish
+  them with `gh stack submit` and `gh stack sync`.
+- The summary of `/speckit.opsmill.prep` lists the pull request phases of
+  `tasks.md`.
+
+### taskstoissues-jira 1.6.0
+
+#### Changed
+- When the Epic already has child issues, the command matches them to the
+  phases of `tasks.md` and updates their summary and description, instead of
+  creating duplicates. It creates only the missing issues. A phase matches the
+  key given for it in the arguments (`A=IFC-2168`), the key of its
+  `**Jira:**` line, or the child issue whose summary starts with
+  `PR <letter>`.
+- An issue of a pull request phase has the summary `PR <letter> — <title>`,
+  and a description with its base, its estimate, its scope and its open tasks
+  as a Jira task list.
+- The `Blocks` links follow the stack, from the `**Base:**` lines, in addition
+  to the `T<NNN>` mentions. A link that exists already is not created again.
+
+### opsmill-sdd 1.1.0, opsmill-jira 1.1.0
+
+#### Changed
+- `opsmill-sdd` pins `opsmill` 1.6.0, and `opsmill-prep`,
+  `opsmill-implement` and `opsmill-auto` 1.1.0. `opsmill-jira` pins
+  `opsmill-sdd` 1.1.0 and `taskstoissues-jira` 1.6.0.
+
 ## [1.5.2] - 2026-12-14
 
 Fixes of the workflows, the commands and the presets, found in review of the
