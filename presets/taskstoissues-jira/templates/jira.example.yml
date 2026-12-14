@@ -8,7 +8,7 @@
 
 # REQUIRED — Atlassian site URL. Matched against
 # getAccessibleAtlassianResources to resolve cloudId.
-cloud: https://opsmill.atlassian.net/
+cloud: https://opsmill.atlassian.net
 
 # REQUIRED — Jira project key new issues are created in (e.g. IFC, INFP).
 default_project_key: PROJ
