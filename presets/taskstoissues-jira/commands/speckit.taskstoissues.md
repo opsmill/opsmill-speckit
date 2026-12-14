@@ -101,7 +101,7 @@ You **MUST** consider the user input before proceeding (if not empty).
    - `phase_number` (`<N>`) and `phase_title` (`<title>`) from the header line
    - `goal_block`: the `**Goal**:` paragraph immediately under the header, if present
    - `independent_test_block`: the `**Independent Test**:` paragraph, if present
-   - `tasks`: every unchecked `- [ ] T<NNN> …` line inside the phase, preserved verbatim including its `[P]` and `[US<N>]` tags and trailing file paths. Skip tasks already checked (`- [x]`).
+   - `tasks`: every unchecked `- [ ] T<NNN> …` line inside the phase, preserved verbatim including its `[P]` and `[US<N>]` tags and trailing file paths, together with its indented continuation lines up to the next task line, header or unindented paragraph. Skip tasks already checked (`- [x]`), with their continuation lines.
    - `story`: if the phase header matches `User Story <n>` **or** every child task carries the same `[US<n>]` tag, capture `<n>` as the phase's user-story number; otherwise leave unset.
    - `files`: the union of affected file paths across the phase's task lines (trailing the summary or on subsequent indented lines), deduplicated and sorted.
    - `exit_criteria`: any trailing `**Exit criteria**` / `**Checkpoint**` paragraph in the phase, if present.
@@ -125,7 +125,7 @@ You **MUST** consider the user input before proceeding (if not empty).
    - `description` composed in this order:
      1. The `goal_block` (if any).
      2. The `independent_test_block` (if any).
-     3. A `## Tasks` section containing the phase's task lines as a markdown checklist — each entry is the verbatim `- [ ] T<NNN> …` line.
+     3. A `## Tasks` section containing the phase's tasks as a markdown checklist — each entry is the verbatim `- [ ] T<NNN> …` line followed by its indented continuation lines.
      4. A `## Files` section listing each affected path from `files` as a bullet.
      5. A `## Exit criteria` section reproducing `exit_criteria` (if any).
      6. A trailing line `_Source:_ <relative path from repo root to tasks.md>`.
