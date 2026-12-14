@@ -1,19 +1,19 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-14T21:24:02Z",
+  "updated_at": "2026-12-14T21:53:44Z",
   "catalog_url": "https://raw.githubusercontent.com/opsmill/opsmill-speckit/main/catalog/bundle-catalog.json",
   "bundles": {
     "opsmill-jira": {
       "id": "opsmill-jira",
       "name": "OpsMill spec-driven development with Jira",
-      "version": "1.0.2",
+      "version": "1.1.0",
       "role": "developer",
       "description": "opsmill-sdd, with feature branches named after a Jira ticket and tasks turned into Jira issues.",
       "author": "opsmill",
       "repository": "https://github.com/opsmill/opsmill-speckit",
       "license": "Apache-2.0",
-      "download_url": "https://github.com/opsmill/opsmill-speckit/releases/download/v1.5.2/opsmill-jira-1.0.2.zip",
-      "sha256": "35c0bf344cf543615356187e2d8a9bc355e766c9a6f610941da5820d429d50f1",
+      "download_url": "https://github.com/opsmill/opsmill-speckit/releases/download/v1.6.0/opsmill-jira-1.1.0.zip",
+      "sha256": "4b03c745a58e868b9e447975beea71a4de873bc1d170c860ff51734b8e8363d8",
       "requires": {
         "speckit_version": ">=1.2.6"
       },
@@ -58,14 +58,14 @@
     "opsmill-sdd": {
       "id": "opsmill-sdd",
       "name": "OpsMill spec-driven development",
-      "version": "1.0.2",
+      "version": "1.1.0",
       "role": "developer",
       "description": "The OpsMill workflow commands and Spec Kit workflows, with the critique, checkpoint and reconcile extensions they use.",
       "author": "opsmill",
       "repository": "https://github.com/opsmill/opsmill-speckit",
       "license": "Apache-2.0",
-      "download_url": "https://github.com/opsmill/opsmill-speckit/releases/download/v1.5.2/opsmill-sdd-1.0.2.zip",
-      "sha256": "5095c54f9c64170091381015e0e4a751d4a62795103efe70359ff820beeb0956",
+      "download_url": "https://github.com/opsmill/opsmill-speckit/releases/download/v1.6.0/opsmill-sdd-1.1.0.zip",
+      "sha256": "f84789ca0de42e5378324659b819038f2bc1a13d31c5d5cca0bfacdad065837b",
       "requires": {
         "speckit_version": ">=1.2.6"
       },

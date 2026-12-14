@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-14T21:24:02Z",
+  "updated_at": "2026-12-14T21:53:44Z",
   "catalog_url": "https://raw.githubusercontent.com/opsmill/opsmill-speckit/main/catalog/workflow-catalog.json",
   "workflows": {
     "opsmill-auto": {
@@ -10,7 +10,7 @@
       "description": "Runs the opsmill-prep workflow, then the opsmill-implement workflow when prep reports that the spec is ready.",
       "author": "opsmill",
       "repository": "https://github.com/opsmill/opsmill-speckit",
-      "url": "https://github.com/opsmill/opsmill-speckit/releases/download/v1.5.2/opsmill-auto-1.0.1.zip",
+      "url": "https://github.com/opsmill/opsmill-speckit/releases/download/v1.6.0/opsmill-auto-1.0.1.zip",
       "sha256": "122a90e7215595ac32938a9589fe306b3d67e0fb6f9b2c2d3930440ad943406a",
       "requires": {
         "speckit_version": ">=1.2.6",
@@ -38,12 +38,12 @@
     "opsmill-implement": {
       "id": "opsmill-implement",
       "name": "OpsMill implementation",
-      "version": "1.0.2",
-      "description": "Implements the tasks of a spec directory chunk by chunk, reviews the result, then writes a report. Each phase is one step, and the workflow sets when the chunk step is repeated and how often.",
+      "version": "1.1.0",
+      "description": "Implements the tasks of a spec directory chunk by chunk, reviews the result, then writes a report. When tasks.md splits the feature into pull requests, each one is implemented and reviewed on its own branch of a gh stack. Each phase is one step, and the workflow sets when a step is repeated and how often.",
       "author": "opsmill",
       "repository": "https://github.com/opsmill/opsmill-speckit",
-      "url": "https://github.com/opsmill/opsmill-speckit/releases/download/v1.5.2/opsmill-implement-1.0.2.zip",
-      "sha256": "a9ef9a793c015196c4ac6feba031e48f48decf47057715ef5a19b377644a9b66",
+      "url": "https://github.com/opsmill/opsmill-speckit/releases/download/v1.6.0/opsmill-implement-1.1.0.zip",
+      "sha256": "40b631584d96756a625e87c473cc8cea50d494c90e7a07b2c7c07b108d6bdfc4",
       "requires": {
         "speckit_version": ">=1.2.6",
         "integrations": {
@@ -82,12 +82,12 @@
     "opsmill-prep": {
       "id": "opsmill-prep",
       "name": "OpsMill preparation",
-      "version": "1.0.2",
-      "description": "Prepares a feature for implementation: specify, plan and critique, tasks, then an alignment check against the request. Each phase is one step, and the workflow sets when a phase is repeated and how often.",
+      "version": "1.1.0",
+      "description": "Prepares a feature for implementation: specify, plan and critique, tasks, an alignment check against the request, then a delivery plan that splits a large feature into pull requests. Each phase is one step, and the workflow sets when a phase is repeated and how often.",
       "author": "opsmill",
       "repository": "https://github.com/opsmill/opsmill-speckit",
-      "url": "https://github.com/opsmill/opsmill-speckit/releases/download/v1.5.2/opsmill-prep-1.0.2.zip",
-      "sha256": "9c9e01218b2dcba1a6fa98c10b2dc3e9f49c17d87201e988f6b10de443d89871",
+      "url": "https://github.com/opsmill/opsmill-speckit/releases/download/v1.6.0/opsmill-prep-1.1.0.zip",
+      "sha256": "c1aa3be6a3855867f177a9db73bddf81e9a6006c8edadcf58bfd327885504e90",
       "requires": {
         "speckit_version": ">=1.2.6",
         "integrations": {
