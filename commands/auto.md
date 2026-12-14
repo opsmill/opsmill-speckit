@@ -47,7 +47,7 @@ Otherwise, start a new run. When the user input is empty, stop and ask the user 
 
    Start it as a **background** shell command: a run takes a quarter of an hour or more, more than a foreground command may take.
 
-Each phase is a separate agent process, which does not inherit the approvals of this session. It can use the tools listed in `permissions.allow` of `.claude/settings.json`, or passed in `SPECKIT_INTEGRATION_CLAUDE_EXTRA_ARGS`. A phase that is refused the commands that run the tests cannot prove that they pass, and the run ends `INCOMPLETE`.
+Each phase is a separate agent process, which does not inherit the approvals of this session. It can use only the tools allowed beforehand: in the `permissions.allow` list of the Claude Code settings (`.claude/settings.json` or `.claude/settings.local.json` of the repo, or `~/.claude/settings.json`), or in `SPECKIT_INTEGRATION_CLAUDE_EXTRA_ARGS`, for example `--allowedTools Read Edit Write Glob Grep Skill Task TodoWrite 'Bash(git:*)'` plus the commands that run the repo's tests. The opsmill-speckit README lists what the phases need. A phase that is refused the commands that run the tests cannot prove that they pass, and the run ends `INCOMPLETE`.
 
 ### 3. Follow the run
 
