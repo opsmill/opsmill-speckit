@@ -56,11 +56,11 @@ Derive absolute paths for:
 > ⚠️ Missing required files in `FEATURE_DIR`. Expected: spec.md, plan.md.
 > Run `/speckit.specify` and `/speckit.plan` first.
 
-If `tasks.md` does not exist, create it with a `## Phase 1: Remediation — Gap Report` heading before appending tasks.
+Step 0 writes nothing, not even `TASKS_FILE`: Step 4.3 creates it when it needs it.
 
 ### 0.2 Load Context
 
-Read `FEATURE_SPEC`, `IMPL_PLAN`, and `TASKS_FILE`.
+Read `FEATURE_SPEC`, `IMPL_PLAN`, and `TASKS_FILE` if it exists.
 
 Also read `.specify/memory/constitution.md` if it exists. If found, extract MUST-level constraints and Architecture Standards.
 
@@ -160,16 +160,18 @@ Before making any edits, produce a brief impact map:
 ### 4.3 Update Tasks (`tasks.md`)
 This is the most critical step. Create remediation tasks to close the drift.
 
+If `tasks.md` does not exist and at least one task will be written, create it with a `## Phase 1: Remediation — Gap Report` heading first. Never create it for a run that writes no task.
+
 **Task Formatting**:
 `- [ ] T{NNN} [P] [US<N>] [Sync: Gap Report] {action verb} {what} in {exact/file/path.ext}`
 
 Where `[P]` keeps its core spec-kit meaning — the task can run in parallel (different files, no dependencies on other remediation tasks). Omit it whenever ordering matters; never use it as a priority or urgency marker. `[US<N>]` is the optional user-story tag (same convention as core spec-kit and the `taskstoissues-jira` fan-out) — include it only when the remediation maps to an existing user story, otherwise omit it. The `[Sync: Gap Report]` tag is always included for traceability; place it among the leading bracket tags (as shown), keeping the file path last.
 
 **Rules for Tasks**:
-1. **Increment IDs**: Find the highest `T###` in `tasks.md`. Start new tasks from `max + 1`. If `tasks.md` has no existing `T###` task (e.g. it was just created in Step 0.1), start at `T001`. Never reuse or renumber.
+1. **Increment IDs**: Find the highest `T###` in `tasks.md`. Start new tasks from `max + 1`. If `tasks.md` has no existing `T###` task (e.g. it was just created above), start at `T001`. Never reuse or renumber.
 2. **Phase Placement**: Place new tasks under the relevant existing `## Phase <N>: <title>` block (e.g., `## Phase 3: User Story 1 - Settings Dashboard`). If no phase fits, append a new `## Phase <max+1>: Remediation — Gap Report` block at the end, where `<max>` is the highest existing phase number. Never introduce non-`## Phase` headings for tasks — downstream fan-out only processes `## Phase <N>:` blocks, so anything else is skipped.
 3. **Exact Paths**: Every task MUST include an exact file path where the change is needed.
-4. **Mandatory Integration Test**: If you identified a **Wiring & Navigation** gap, you MUST add a task for an Integration Test to verify it.
+4. **Mandatory Integration Test**: If an approved item is a **Wiring & Navigation** gap, you MUST add a task for an Integration Test to verify it. When the scope flags exclude `tasks.md`, write no task: name the missing integration test under Outstanding Decisions in the Sync Impact Report instead.
 
 ---
 
@@ -208,11 +210,13 @@ Output the final report:
 ---
 
 ## Done Criteria
+For every run:
 - Gap report parsed and categorized.
 - Drift items approved by the team in Step 2; items not approved are withheld and reported.
 - Remediation items checked against constitution / `dev/guidelines/` / `dev/adr/` MUSTs, with any CRITICAL conflict resolved before edits.
-- Feature's own `spec.md` and `plan.md` surgically updated.
-- `tasks.md` updated with incremented `T###` IDs and exact file paths.
-- Mandatory integration test task added for wiring gaps.
-- Revision note added to artifacts.
 - Sync Impact Report printed.
+
+For each artifact the scope flags select (all three when no flag is given):
+- `spec.md` and `plan.md` surgically updated where an approved item reaches them.
+- `tasks.md` updated with incremented `T###` IDs and exact file paths, and an integration test task for each approved wiring gap.
+- Revision note added to each artifact that was edited.
