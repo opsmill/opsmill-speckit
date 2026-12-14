@@ -2,18 +2,22 @@
 
 OpsMill house [spec-kit](https://github.com/github/spec-kit) repo. It holds:
 
-1. **Extension `opsmill`** — seven workflow commands under the `opsmill`
+1. **Extension `opsmill`** — eight workflow commands under the `opsmill`
    namespace:
    - `/speckit.opsmill.auto` — start the `opsmill-auto` workflow, which runs
      the full pipeline end-to-end (prep + implement) autonomously, making all
      decisions without pausing, then report its result. Stops before extract.
    - `/speckit.opsmill.prep` — start the `opsmill-prep` workflow, which runs
      the preparation phases (specify → plan → critique → tasks → spec/ask
-     alignment check) autonomously, then report its result. Stops before
-     implementation.
+     alignment check → delivery plan) autonomously, then report its result.
+     Stops before implementation.
    - `/speckit.opsmill.implement` — start the `opsmill-implement` workflow,
      which implements an existing `tasks.md` chunk by chunk, reviews the
-     result and writes a final report, then report its result.
+     result and writes a final report, then report its result. When
+     `tasks.md` splits the feature into pull requests, it builds each one on
+     its own branch of a `gh stack` stack.
+   - `/speckit.opsmill.deliver` — open or update the pull requests of such a
+     stack with `gh stack`, one pull request per phase of `tasks.md`.
    - `/speckit.opsmill.extract` — extract durable knowledge, guidelines, and
      ADRs from completed spec directories into `dev/knowledge/`,
      `dev/guidelines/`, `dev/adr/`.
@@ -28,8 +32,9 @@ OpsMill house [spec-kit](https://github.com/github/spec-kit) repo. It holds:
      just-implemented feature step-by-step.
 
    The extension also holds the commands that the workflows run as phases:
-   `speckit.opsmill.prep-critique`, `speckit.opsmill.prep-align` and
-   `speckit.opsmill.prep-realign` for `opsmill-prep`, and
+   `speckit.opsmill.prep-critique`, `speckit.opsmill.prep-align`,
+   `speckit.opsmill.prep-realign` and `speckit.opsmill.prep-delivery` for
+   `opsmill-prep`, and
    `speckit.opsmill.implement-chunk`, `speckit.opsmill.implement-review` and
    `speckit.opsmill.implement-report` for `opsmill-implement`.
 
@@ -83,6 +88,12 @@ lists the version of every bundle and component in each release.
 
 Recommended: the `pr-review-toolkit` Claude Code plugin, which gives
 `implement` its full review pass (see [Review plugin](#review-plugin)).
+
+For a feature that `prep` splits into several pull requests: the GitHub CLI
+with its `gh stack` extension (`gh extension install github/gh-stack`).
+`implement` creates the branches with it, and `deliver` opens the pull
+requests with it (see
+[Delivery in stacked pull requests](#delivery-in-stacked-pull-requests)).
 
 ## Install
 
@@ -239,8 +250,8 @@ previous Spec Kit CLI.
 ([Spec Kit workflows reference](https://github.com/github/spec-kit/blob/v1.2.4/docs/reference/workflows.md)):
 
 - `opsmill-prep` prepares a feature in one step per phase: specify, plan,
-  critique, tasks, then a check of the spec against the request. It commits
-  after each phase. The workflow file states when a phase is repeated, and how
+  critique, tasks, a check of the spec against the request, then a delivery
+  plan. It commits after each phase. The workflow file states when a phase is repeated, and how
   often:
   - It stops before the first phase when the working tree has uncommitted
     changes.
@@ -250,13 +261,19 @@ previous Spec Kit CLI.
     the spec and the request, with two remediation passes at most.
   - At a limit, the run stops with an error. It also stops when the check
     cannot read the PRD that the request points to.
+  - The delivery plan runs once, on the accepted spec. It decides whether
+    the feature is one pull request or several. The run stops when a split
+    does not pass its check.
 - `opsmill-implement` implements a spec directory in one step per phase: one
   step per chunk of `tasks.md`, each in its own agent process, then one review
-  and one report.
+  and one report. When `tasks.md` splits the feature into pull requests, it
+  implements and reviews each pull request of one stack on its own branch.
   - It stops before the first chunk when `spec.md`, `plan.md` or `tasks.md` is
     missing, or when the working tree has uncommitted changes.
   - The chunk step is repeated while `tasks.md` has unticked tasks and the
-    last chunk ticked at least one, with twenty chunks at most.
+    last chunk ticked at least one, with twenty chunks at most. For a stack,
+    these limits apply to each pull request, and the run handles twenty pull
+    requests at most.
   - The run ends with an error unless the report ends with `STATUS: DONE`.
 - `opsmill-auto` runs `opsmill-prep`, then `opsmill-implement` on the new spec
   when `opsmill-prep` completed. Otherwise it stops with an error.
@@ -297,6 +314,10 @@ Claude Code can only use the tools it is allowed beforehand:
   also allow `'Bash(rtk:*)'`.
 - A tool that is not allowed is refused, and the command reports what it could
   not do. Allow the commands that the repo's tests need.
+- The delivery phase of `prep` checks its plan with
+  `python3 .specify/extensions/opsmill/scripts/python/delivery.py check`: allow
+  `'Bash(python3 .specify/*)'`. The workflows run the `gh stack` commands
+  themselves, so the phases need no permission for them.
 - A rule that ends in `:*` matches its prefix only when a space or the end of
   the command follows it. `'Bash(python3 .specify/:*)'` does not allow
   `python3 .specify/extensions/opsmill/scripts/python/workflow_result.py`:
@@ -311,6 +332,75 @@ verdicts of the critique and of the alignment check. `specify workflow status <r
 
 The repo's `.gitignore` must ignore that folder (see
 [Install](#3-ignore-the-run-state-of-the-workflows)).
+
+### Delivery in stacked pull requests
+
+A reviewer reads one pull request at a time. The last phase of `opsmill-prep`
+estimates the size of the feature. A feature of about 500 changed lines or
+fewer, tests included, stays one pull request on the feature branch, and
+nothing below applies to it. A larger feature is split, and `tasks.md` then
+has one phase per pull request:
+
+```markdown
+## Phase 2: PR B — Branch cleanup
+
+**Branch**: `ifc-2167-placeholder-automations-b-branch-cleanup`
+**Base**: PR A
+**Changelog**: none — nothing that a user can notice
+**Estimated size**: about 120 changed lines
+
+- [ ] T030 ...
+```
+
+- `**Base**: PR A` stacks the pull request on PR A. `**Base**: trunk` starts
+  a stack: a pull request that needs none of the others gets its own stack,
+  so that it can merge before or after them. The trunk is the branch that
+  holds the spec documents when the implementation starts.
+- Each pull request has one concern and about 500 changed lines at most, with
+  the tests of its code. Merged from the bottom of its stack, each one leaves
+  the product working.
+- A pull request has a changelog task only when a user can notice its change
+  once it is merged. The `**Changelog**` line records that decision.
+- `plan.md` gets a `## Delivery` section with the same pull requests in one
+  table.
+
+`opsmill-implement` then builds one stack per run:
+
+1. It creates the branch of the first pull request with `gh stack init`, on
+   the branch that holds the spec documents.
+2. It implements the tasks of that phase, then runs the automated review on
+   the diff of that pull request and commits the fixes on its branch.
+3. It creates the branch of the next pull request on top with `gh stack add`,
+   and repeats step 2. It does not wait for a person to review a pull request.
+   It stops at a pull request that keeps open tasks.
+4. It writes one report for the stack. The report of a second stack is named
+   after its first pull request, for example
+   `opsmill-implement-report-pr-g.md`.
+
+A run changes nothing on GitHub: the branches stay local. Run
+`/speckit.opsmill.implement` again to build the next stack, and
+`/speckit.opsmill.deliver` to push the branches of a stack and open its pull
+requests with `gh stack submit`.
+
+```bash
+# The stacks of a feature, their branches and their open tasks
+python3 .specify/extensions/opsmill/scripts/python/delivery.py status <spec directory>
+# After a review asks for a change in a pull request of the stack
+gh stack rebase --upstack && gh stack push
+# After a pull request of the stack is merged
+gh stack sync
+```
+
+What is not handled yet:
+
+- The pull request of the branch that holds the spec documents is not part
+  of a stack. Open it with the project's own flow. Until it is merged, the
+  bottom pull request of each stack targets that branch.
+- The ledger of a run (`opsmill-implement-ledger.md`) is committed with the
+  first chunk and deleted with the report, so it appears in the diff of the
+  pull requests below the top one.
+- A stack is one line of pull requests: a pull request is the base of one
+  pull request at most.
 
 ## Commands
 
@@ -353,6 +443,15 @@ The checklist is organized into Scope, Prerequisites, Setup, Test Scenarios,
 Edge Cases, Teardown, and Sign-off sections. Re-running on the same feature
 prompts before overwriting; pass `--force` to skip the prompt, or any other
 free-form text as scope guidance (e.g. `focus on the CLI surface`).
+
+### `/speckit.opsmill.deliver`
+
+Publishes the stacks that `/speckit.opsmill.implement` built for a feature
+split into pull requests: it pushes the branches of a stack and opens or
+updates its pull requests with `gh stack submit`, as drafts unless asked
+otherwise, then gives each one the title and the description of its phase.
+It does not merge and does not comment. Optional input: the spec directory.
+See [Delivery in stacked pull requests](#delivery-in-stacked-pull-requests).
 
 ### `/speckit.taskstoissues` (preset override)
 

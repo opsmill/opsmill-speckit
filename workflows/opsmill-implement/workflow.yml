@@ -2,9 +2,9 @@ schema_version: "1.0"
 workflow:
   id: "opsmill-implement"
   name: "OpsMill implementation"
-  version: "1.0.2"
+  version: "1.1.0"
   author: "opsmill"
-  description: "Implements the tasks of a spec directory chunk by chunk, reviews the result, then writes a report. Each phase is one step, and the workflow sets when the chunk step is repeated and how often."
+  description: "Implements the tasks of a spec directory chunk by chunk, reviews the result, then writes a report. When tasks.md splits the feature into pull requests, each one is implemented and reviewed on its own branch of a gh stack. Each phase is one step, and the workflow sets when a step is repeated and how often."
 
 requires:
   speckit_version: ">=1.2.6"
@@ -31,19 +31,6 @@ steps:
     type: shell
     run: "git check-ignore -q .specify/workflows/runs/ || { echo 'BLOCKED: add .specify/workflows/runs/ to the .gitignore of the repo (see the opsmill-speckit README), so that the commits of the run leave out the run state' >&2; exit 1; }"
 
-  # The commit that the review and the report compare the result with. A run
-  # that picks up an unfinished one keeps the base commit that the ledger
-  # records, so that its review covers the work of both runs.
-  - id: base
-    type: shell
-    env:
-      SPEC_DIR: "{{ inputs.spec_dir }}"
-    run: >-
-      b=$(sed -n 's/^Base commit: \([0-9a-f]\{7,40\}\)$/\1/p'
-      "$SPEC_DIR/opsmill-implement-ledger.md" 2>/dev/null | head -n 1);
-      if [ -n "$b" ] && git merge-base --is-ancestor "$b" HEAD 2>/dev/null;
-      then printf '%s' "$b"; else git rev-parse HEAD | tr -d '\n'; fi
-
   # The run stops here, with an error, when the spec directory is not ready or
   # when the working tree holds changes that would end up in the review.
   - id: preflight
@@ -57,6 +44,32 @@ steps:
       done;
       test -z "$(git status --porcelain)"
       || { echo 'BLOCKED: the working tree has uncommitted changes' >&2; exit 1; }
+
+  # When tasks.md splits the feature into pull requests, the run works on one
+  # stack of them. This step checks out the branch of the first pull request of
+  # that stack that has open tasks, and creates it with gh stack when it does
+  # not exist. A tasks.md that declares no branch stays on the current branch.
+  - id: stack
+    type: shell
+    env:
+      SPEC_DIR: "{{ inputs.spec_dir }}"
+    run: >-
+      python3 .specify/extensions/opsmill/scripts/python/delivery.py start "$SPEC_DIR"
+      || { echo 'BLOCKED: the branch of the next pull request could not be prepared; the line above says why' >&2; exit 1; }
+
+  # The commit that the report compares the result with, and the review too
+  # when the feature is one pull request. A run that picks up an unfinished one
+  # keeps the base commit that the ledger records, so that it covers the work
+  # of both runs.
+  - id: base
+    type: shell
+    env:
+      SPEC_DIR: "{{ inputs.spec_dir }}"
+    run: >-
+      b=$(sed -n 's/^Base commit: \([0-9a-f]\{7,40\}\)$/\1/p'
+      "$SPEC_DIR/opsmill-implement-ledger.md" 2>/dev/null | head -n 1);
+      if [ -n "$b" ] && git merge-base --is-ancestor "$b" HEAD 2>/dev/null;
+      then printf '%s' "$b"; else git rev-parse HEAD | tr -d '\n'; fi
 
   # The ledger outlives a run that does not end DONE: the report phase deletes
   # it only then. It starts with the base commit, which the next run reads.
@@ -73,43 +86,88 @@ steps:
       then sed -i.bak "s/^Base commit: .*/Base commit: $BASE/" "$l" && rm -f "$l.bak";
       else printf '# Implementation ledger\n\nBase commit: %s\n' "$BASE" > "$l"; fi
 
-  # One chunk of tasks.md per pass, each in its own agent process. The pass is
-  # repeated while tasks.md has unticked tasks and the last chunk ticked at
-  # least one, twenty chunks at most.
-  - id: chunks
+  # One pull request per pass: its chunks, then its review, on its own branch.
+  # The pass is repeated while the pull request of the pass is complete and its
+  # stack has open tasks, twenty pull requests at most. A pull request that
+  # keeps open tasks ends the loop: nothing is stacked on unfinished work. A
+  # tasks.md that declares no branch is one pull request, so one pass.
+  - id: phases
     type: do-while
     max_iterations: 20
-    condition: "{{ steps.left.output.stdout != '0' and steps.left.output.stdout != steps.before.output.stdout }}"
+    condition: "{{ steps.phase_left.output.stdout == '0' and steps.left.output.stdout != '0' }}"
     steps:
-      - id: before
+      # The first pass is already on its branch. A later pass creates the
+      # branch of the next pull request on top of the one that just ended.
+      - id: branch
         type: shell
         env:
           SPEC_DIR: "{{ inputs.spec_dir }}"
-        run: "{ grep -c '^[[:space:]]*- \\[ \\]' \"$SPEC_DIR/tasks.md\" || true; } | tr -d '\\n'"
-      - id: chunk
-        command: speckit.opsmill.implement-chunk
+        run: >-
+          python3 .specify/extensions/opsmill/scripts/python/delivery.py start "$SPEC_DIR"
+          || { echo 'BLOCKED: the branch of the next pull request could not be prepared; the line above says why' >&2; exit 1; }
+      # The commit that the review of this pull request compares it with: the
+      # tip of the branch below it, or the base commit of the run.
+      - id: phase_base
+        type: shell
+        env:
+          SPEC_DIR: "{{ inputs.spec_dir }}"
+          BASE: "{{ steps.base.output.stdout }}"
+        run: >-
+          python3 .specify/extensions/opsmill/scripts/python/delivery.py base "$SPEC_DIR"
+          || { echo 'BLOCKED: the base of the pull request is unknown; the line above says why' >&2; exit 1; }
+
+      # One chunk per pass, each in its own agent process. The pass is
+      # repeated while the pull request has open tasks and the last chunk
+      # ticked at least one, twenty chunks at most.
+      - id: chunks
+        type: do-while
+        max_iterations: 20
+        condition: "{{ steps.phase_left.output.stdout != '0' and steps.phase_left.output.stdout != steps.before.output.stdout }}"
+        steps:
+          - id: before
+            type: shell
+            env:
+              SPEC_DIR: "{{ inputs.spec_dir }}"
+            run: "python3 .specify/extensions/opsmill/scripts/python/delivery.py left \"$SPEC_DIR\" --phase"
+          - id: chunk
+            command: speckit.opsmill.implement-chunk
+            integration: "{{ inputs.integration }}"
+            input:
+              args: "{{ inputs.spec_dir }}"
+          - id: commit-chunk
+            type: shell
+            run: "git add -A && (git diff --cached --quiet || git commit -q -m 'implement: changes that the chunk left uncommitted')"
+          - id: phase_left
+            type: shell
+            env:
+              SPEC_DIR: "{{ inputs.spec_dir }}"
+            run: "python3 .specify/extensions/opsmill/scripts/python/delivery.py left \"$SPEC_DIR\" --phase"
+
+      # One review of the pull request, before another one is stacked on it:
+      # the fixes land on the branch that owns the code. The review fixes its
+      # high-severity findings.
+      - id: review
+        command: speckit.opsmill.implement-review
         integration: "{{ inputs.integration }}"
         input:
-          args: "{{ inputs.spec_dir }}"
-      - id: commit-chunk
+          args: "{{ inputs.spec_dir }} {{ steps.phase_base.output.stdout }}"
+      - id: commit-review
         type: shell
-        run: "git add -A && (git diff --cached --quiet || git commit -q -m 'implement: changes that the chunk left uncommitted')"
+        run: "git add -A && (git diff --cached --quiet || git commit -q -m 'review: fixes of the high-severity findings')"
+      # The open tasks of the whole stack.
       - id: left
         type: shell
         env:
           SPEC_DIR: "{{ inputs.spec_dir }}"
-        run: "{ grep -c '^[[:space:]]*- \\[ \\]' \"$SPEC_DIR/tasks.md\" || true; } | tr -d '\\n'"
+        run: "python3 .specify/extensions/opsmill/scripts/python/delivery.py left \"$SPEC_DIR\""
 
-  # One review of everything since the base commit. The review fixes its
-  # high-severity findings.
-  - id: review
-    command: speckit.opsmill.implement-review
-    integration: "{{ inputs.integration }}"
-    input:
-      args: "{{ inputs.spec_dir }} {{ steps.base.output.stdout }}"
-  - id: commit-review
+  # The phases of the stack of this run and the name of its report file. Empty
+  # when the feature is one pull request.
+  - id: scope
     type: shell
-    run: "git add -A && (git diff --cached --quiet || git commit -q -m 'review: fixes of the high-severity findings')"
+    env:
+      SPEC_DIR: "{{ inputs.spec_dir }}"
+    run: "python3 .specify/extensions/opsmill/scripts/python/delivery.py scope \"$SPEC_DIR\""
 
   - id: report
     command: speckit.opsmill.implement-report
@@ -117,7 +175,7 @@ steps:
     capture: true
     timeout: 1800
     input:
-      args: "{{ inputs.spec_dir }} {{ steps.base.output.stdout }}"
+      args: "{{ inputs.spec_dir }} {{ steps.base.output.stdout }} {{ steps.scope.output.stdout }}"
   - id: commit-report
     type: shell
     run: "git add -A && (git diff --cached --quiet || git commit -q -m 'report: implementation and review report')"
@@ -134,15 +192,16 @@ steps:
       | grep -q '^STATUS: DONE | SPEC_DIR: '
       || { echo 'INCOMPLETE: the implementation did not end with STATUS: DONE; see opsmill-implement-report.md in the spec directory' >&2; exit 1; }
 
-  # The run also stops when tasks.md has unticked tasks, even when the report
+  # The run also stops when the stack of this run, or the whole tasks.md when
+  # the feature is one pull request, has unticked tasks, even when the report
   # says DONE.
   - id: tasks-left
     type: shell
     env:
       SPEC_DIR: "{{ inputs.spec_dir }}"
     run: >-
-      n=$(grep -c '^[[:space:]]*- \[ \]' "$SPEC_DIR/tasks.md");
-      [ "${n:-0}" -eq 0 ]
+      n=$(python3 .specify/extensions/opsmill/scripts/python/delivery.py left "$SPEC_DIR");
+      [ "${n:-1}" -eq 0 ]
       || { echo 'INCOMPLETE: tasks.md has unticked tasks, although the report ends with STATUS: DONE' >&2; exit 1; }
 
 outputs:

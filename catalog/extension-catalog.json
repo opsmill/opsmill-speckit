@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-14T21:24:02Z",
+  "updated_at": "2026-12-14T21:53:44Z",
   "catalog_url": "https://raw.githubusercontent.com/opsmill/opsmill-speckit/main/catalog/extension-catalog.json",
   "extensions": {
     "checkpoint": {
@@ -51,18 +51,18 @@
     "opsmill": {
       "id": "opsmill",
       "name": "OpsMill Speckit Workflow",
-      "version": "1.5.2",
-      "description": "OpsMill house spec-kit commands: autonomous end-to-end workflow (auto/prep/implement), knowledge extraction, session retrospective, session summary, and QA checklist.",
+      "version": "1.6.0",
+      "description": "OpsMill house spec-kit commands: autonomous end-to-end workflow (auto/prep/implement), delivery of a feature as stacked pull requests, knowledge extraction, session retrospective, session summary, and QA checklist.",
       "author": "opsmill",
       "repository": "https://github.com/opsmill/opsmill-speckit",
       "license": "Apache-2.0",
-      "download_url": "https://github.com/opsmill/opsmill-speckit/releases/download/v1.5.2/opsmill-1.5.2.zip",
-      "sha256": "269b63b5d3da28df5b966b9ea117ad9efeef4d67d8aadd3d0c50319372e77cb2",
+      "download_url": "https://github.com/opsmill/opsmill-speckit/releases/download/v1.6.0/opsmill-1.6.0.zip",
+      "sha256": "eac68a34772280b3effd89e6a2eace8d909550fdc7368b11afb2d210b4b0e469",
       "requires": {
         "speckit_version": ">=1.2.6"
       },
       "provides": {
-        "commands": 13,
+        "commands": 15,
         "hooks": 1
       },
       "tags": [
@@ -75,7 +75,9 @@
         "auto",
         "prep",
         "implement",
-        "autonomous"
+        "autonomous",
+        "delivery",
+        "stacked-pull-requests"
       ],
       "releases": {
         "1.5.0": {

@@ -2,9 +2,9 @@ schema_version: "1.0"
 workflow:
   id: "opsmill-prep"
   name: "OpsMill preparation"
-  version: "1.0.2"
+  version: "1.1.0"
   author: "opsmill"
-  description: "Prepares a feature for implementation: specify, plan and critique, tasks, then an alignment check against the request. Each phase is one step, and the workflow sets when a phase is repeated and how often."
+  description: "Prepares a feature for implementation: specify, plan and critique, tasks, an alignment check against the request, then a delivery plan that splits a large feature into pull requests. Each phase is one step, and the workflow sets when a phase is repeated and how often."
 
 requires:
   speckit_version: ">=1.2.6"
@@ -217,6 +217,39 @@ steps:
         type: shell
         run: "echo 'BLOCKED: the alignment check could not read the PRD that the request points to; put its content in the request, or give the run access to it' >&2; exit 1"
 
+  # How the feature is delivered: one pull request, or stacks of pull requests
+  # with one phase of tasks.md each. The phase runs once, on the tasks of the
+  # spec that the passes above accepted.
+  - id: before_delivery
+    type: shell
+    run: "git rev-parse HEAD | tr -d '\\n'"
+  - id: delivery
+    command: speckit.opsmill.prep-delivery
+    integration: "{{ inputs.integration }}"
+    capture: true
+    timeout: 1800
+  - id: commit-delivery
+    type: shell
+    run: "git add -A && (git diff --cached --quiet || git commit -q -m 'delivery: split the tasks into pull requests')"
+  # Output without a verdict stops the run here. A split is checked: each
+  # phase declares a branch and a base that gh stack can hold, and no task of
+  # the tasks phase is lost. A single pull request declares no branch.
+  - id: check-delivery
+    type: shell
+    env:
+      DELIVERY: "{{ steps.delivery.output.stdout }}"
+      BEFORE: "{{ steps.before_delivery.output.stdout }}"
+    run: >-
+      printf '%s\n' "$DELIVERY" | grep -Eq 'DELIVERY: (SINGLE|STACKED)'
+      || { echo 'BLOCKED: the delivery phase printed no DELIVERY line. The output of that phase says why' >&2; exit 1; };
+      d=$(python3 -c "import json, os; print(os.path.relpath(os.path.realpath(json.load(open('.specify/feature.json'))['feature_directory'])), end='')" 2>/dev/null);
+      if printf '%s\n' "$DELIVERY" | grep -q 'DELIVERY: STACKED'; then
+      python3 .specify/extensions/opsmill/scripts/python/delivery.py check "$d/tasks.md" --before "$BEFORE"
+      || { echo 'BLOCKED: tasks.md does not hold a delivery plan that the implementation can follow; the line above says why' >&2; exit 1; };
+      elif grep -q '^\*\*Branch\*\*' "$d/tasks.md"; then
+      echo 'BLOCKED: the delivery phase reported one pull request, but tasks.md declares branches' >&2; exit 1;
+      fi
+
   # The feature directory that specify recorded for the spec.
   - id: spec_dir
     type: shell
@@ -235,3 +268,5 @@ outputs:
     value: "{{ steps.critique.output.stdout }}"
   alignment:
     value: "{{ steps.align.output.stdout }}"
+  delivery:
+    value: "{{ steps.delivery.output.stdout }}"

@@ -16,6 +16,14 @@ Nobody can answer a question during this run. Wherever a choice comes up, use yo
 
 The user input above holds the spec directory, then the base commit. Review the full diff from the base commit to `HEAD` (`<base>..HEAD`), against `spec.md` and `tasks.md` as the statement of intent. When this run picks up a run that did not end `DONE`, the base commit is the one that run started from, so the diff also holds the work of that run: review all of it, even when an earlier `## Review` section of the ledger covered part of it.
 
+**Pull requests.** When the phases of `tasks.md` declare a `**Branch**` line, each phase is one pull request, and the workflow runs this review once per pull request, before it stacks the next one. The current branch (`git branch --show-current`) is the branch of the pull request under review, and the base commit is the tip of the branch below it. The diff is then the diff of that one pull request:
+
+- Review it against the tasks of its phase. Report as a `medium` finding a change that belongs to another phase.
+- Check its `**Changelog**` line: `required` without a changelog entry in the diff is a `high` finding, and so is a changelog entry in a pull request that declares `none`.
+- Commit the fixes on the current branch. Do not create, switch, rebase or delete a branch.
+
+This review is the automated one. The run does not wait for a person to review a pull request before it stacks the next one.
+
 ### 1. Resolve the review provider
 
 Record the answer as `REVIEW_MODE`. Take the first row that applies, deciding from the subagent types and commands your harness actually lists, not from memory:
@@ -59,14 +67,14 @@ This is a safety net. It does not match the depth of the plugin or of the review
 
 - **High severity:** fix them. Fix a small, local change yourself. Dispatch a clean-context subagent when the fix spans several files or needs significant understanding of the code.
 - **Lower severity:** record them, without fixing them.
-- **After the fixes**, run the tests that cover the files the fixes changed, and the tests that the fixes added or modified, with the project's runner, then its formatters and linters. A fix that breaks a test is not done: correct it, or revert it and mark its finding `deferred` with the reason. Every test that the fixes added or modified gets a row in the test table of the `## Review` section, with the same columns and rules as the chunks: `MISSING` in "Passed at" when it did not pass or could not run.
+- **After the fixes**, run the tests that cover the files the fixes changed, and the tests that the fixes added or modified, with the project's runner, then its formatters and linters. A fix that breaks a test is not done: correct it, or revert it and mark its finding `deferred` with the reason. Every test that the fixes added or modified gets a row in the test table of this review's `## Review` section, with the same columns and rules as the chunks: `MISSING` in "Passed at" when it did not pass or could not run.
 
 ### 4. Record the result
 
 Append this section to `<spec-dir>/opsmill-implement-ledger.md`. The report phase reads this file, since it does not see your output.
 
 ```markdown
-## Review
+## Review: <phase heading of the pull request, or "whole feature" when tasks.md declares no branch>
 
 Review mode: <plugin (pr-review-toolkit) | command (/code-review) | fallback (built-in reviewer, reduced depth) | none — NO REVIEW WAS PERFORMED>
 Why not a full review: <reason when the mode is fallback or none, else n/a>
