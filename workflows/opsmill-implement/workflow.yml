@@ -134,6 +134,17 @@ steps:
       | grep -q '^STATUS: DONE | SPEC_DIR: '
       || { echo 'INCOMPLETE: the implementation did not end with STATUS: DONE; see opsmill-implement-report.md in the spec directory' >&2; exit 1; }
 
+  # The run also stops when tasks.md has unticked tasks, even when the report
+  # says DONE.
+  - id: tasks-left
+    type: shell
+    env:
+      SPEC_DIR: "{{ inputs.spec_dir }}"
+    run: >-
+      n=$(grep -c '^[[:space:]]*- \[ \]' "$SPEC_DIR/tasks.md");
+      [ "${n:-0}" -eq 0 ]
+      || { echo 'INCOMPLETE: tasks.md has unticked tasks, although the report ends with STATUS: DONE' >&2; exit 1; }
+
 outputs:
   # Reached only when every task is done, every new test passed, and a review
   # took place.
