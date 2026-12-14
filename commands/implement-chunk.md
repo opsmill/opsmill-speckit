@@ -54,7 +54,7 @@ Lint and format: <status>
 ```
 
 - One test row for every new or modified test, with the exact command, the wall-clock time of the passing run, the environment context that matters to reproduce it (or `n/a`), and the pass line as the runner printed it.
-- A test that you wrote and could not run has `MISSING` in "Passed at", and its task is `⚠️ partial` or `❌ blocked`, never `✅ done`.
+- A new or modified test that you could not run, or that did not pass, has `MISSING` in "Passed at", and its task is `⚠️ partial` or `❌ blocked`, never `✅ done`. Only the E2E case below is an exception.
 - An E2E test that this project cannot run locally has `deferred — local E2E not supported` in "Passed at", and the CI command in "Run command".
 - When the chunk added or modified no test, write `No new or modified tests in this chunk.` in place of the test table.
 
