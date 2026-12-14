@@ -17,13 +17,15 @@ After install, `/speckit.reconcile.run` resolves to this preset's command body i
 
 ## Usage
 
-Provide a plain-text gap report describing the implementation drift:
+Name the feature directory, then describe the implementation drift in plain text:
 
 ```bash
-/speckit.reconcile.run "Backend exists, but React screen is unreachable; need sidebar link and route"
+/speckit.reconcile.run specs/007-invoice-settings Backend exists, but React screen is unreachable; need sidebar link and route
 ```
 
-Optional scope flags: `--spec-only`, `--plan-only`, `--tasks-only`.
+The feature directory is required and must resolve to exactly one directory; the command does not fall back to the active feature. This is the same argument order as the `reconcile` extension's own command and its `after_implement` hook prompt.
+
+Optional scope flags go right after the feature directory: `--spec-only`, `--plan-only`, `--tasks-only`. Several flags combine. A flag written later in the gap report is report text.
 
 ## Provenance
 
