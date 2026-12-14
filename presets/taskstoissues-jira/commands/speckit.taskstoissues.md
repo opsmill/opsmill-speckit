@@ -90,10 +90,10 @@ You **MUST** consider the user input before proceeding (if not empty).
         - `cloudId` from step 3
         - `jql = 'project = <default_project_key> AND "Team[Team]" is not EMPTY ORDER BY created DESC'`
         - `fields = ["<custom_fields.team>"]`
-        - `maxResults = 20`
-     2. Scan the returned issues' `<custom_fields.team>.name` for an exact case-insensitive match to `team.name` from `dev/jira.yml`. Extract the matching `<custom_fields.team>.id` (the UUID).
+        - `maxResults = 100`
+     2. Scan the returned issues' `<custom_fields.team>.name` for an exact case-insensitive match to `team.name` from `dev/jira.yml`. Extract the matching `<custom_fields.team>.id` (the UUID). If no issue on the page matches, request the next page with `nextPageToken` and scan it, until a match is found or the response has `isLast: true`.
      3. If a match is found, persist the UUID back into `dev/jira.yml` at `team.id` so future runs skip this lookup, and use that UUID for issue creation.
-     4. If no match is found, abort with: `> Team '<team.name>' not found in Atlassian (searched recent issues in <default_project_key>). Set team.id explicitly in dev/jira.yml before re-running.` Do not create any issues.
+     4. If no match is found, abort with: `> Team '<team.name>' not found in Atlassian (searched every issue with a team in <default_project_key>). Set team.id explicitly in dev/jira.yml before re-running.` Do not create any issues.
 
    Pass the resolved value to `createJiraIssue` as a **bare UUID string** (e.g. `"<custom_fields.team>": "079e72e1-..."`). The object form `{"id": "<uuid>"}` and the name form (e.g. `"Backend Team"`) are both rejected by Jira's Teams picker.
 
