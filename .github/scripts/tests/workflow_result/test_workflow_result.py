@@ -50,6 +50,21 @@ class TestStopReason:
         assert stderr.strip() in run(tmp_path, state).splitlines()
 
 
+class TestMissingVerdict:
+    def test_quotes_the_end_of_a_phase_output_without_verdict(self, tmp_path):
+        state = {
+            "status": "failed",
+            "step_results": {
+                "critique": {"output": {"stdout": "Reading the plan.\nRan out of time."}}
+            },
+        }
+        lines = run(tmp_path, state).splitlines()
+        assert (
+            "critique -> no verdict line; the output of the phase ends: Ran out of time."
+            in lines
+        )
+
+
 class TestLog:
     def test_reports_the_lines_it_cannot_read(self, tmp_path):
         started = '{"event": "step_started", "type": "command", "step_id": "plan"}'

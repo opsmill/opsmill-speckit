@@ -24,6 +24,10 @@ VERDICT = re.compile(r"^[A-Z][A-Z_]*: \S")
 PRINTED = re.compile(r"\b(?:BLOCKED|INCOMPLETE): [^\n]*")
 # The same message as the workflow file writes it, between shell quotes.
 STOP = re.compile(r"\b(?:BLOCKED|INCOMPLETE): [^'\"\n]*")
+# The phases whose output the workflow reads for a verdict. Spec Kit does not
+# print the output of these steps, so the result quotes its end when it holds
+# no verdict line.
+VERDICT_STEPS = ("critique", "align", "report")
 # For each quality gate: the verdict line that holds its mode, the modes that
 # give a full check, and how to get a full check.
 GATES = {
@@ -115,6 +119,13 @@ def output_verdicts(name: str, output: dict) -> list[str]:
         line = last_line(value)
         if VERDICT.match(line):
             lines.append(f"{name}{'' if key == 'stdout' else '.' + key} -> {line}")
+        elif (
+            key == "stdout"
+            and name.rsplit(".", 1)[-1] in VERDICT_STEPS
+            and not any(VERDICT.match(text.strip()) for text in value.splitlines())
+        ):
+            end = line or "nothing"
+            lines.append(f"{name} -> no verdict line; the output of the phase ends: {end}")
     return lines
 
 
