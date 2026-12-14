@@ -53,7 +53,7 @@ git checkout -b "<short-name>-<ticket-id>"
 
 If the branch already exists, do not switch to it and do not create another one: stop and tell the user.
 
-The git extension's branch script is not used: it only takes an exact branch name through the `GIT_BRANCH_NAME` environment variable, which keeps permission rules from matching the command.
+The git extension's branch script is not used. With `--short-name` and `--timestamp`, it builds names that start with a number or a timestamp (`<number>-<short-name>`), not `<short-name>-<ticket-id>`. It takes an exact branch name only through the `GIT_BRANCH_NAME` environment variable, and a variable set before the command keeps permission rules from matching it.
 
 ## Output
 
