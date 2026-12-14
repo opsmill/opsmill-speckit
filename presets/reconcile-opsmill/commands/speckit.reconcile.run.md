@@ -213,7 +213,7 @@ Output the final report:
 ## Next Step
 [Recommend based on what changed:]
 - If remediation tasks were added → `__SPECKIT_COMMAND_IMPLEMENT__` to execute them
-- If remediation tasks were added and `dev/jira.yml` exists → the remediation tasks have no Jira issue yet. Do **not** blindly re-run `/speckit.taskstoissues` — it is not idempotent, so a full re-run duplicates existing phase issues. Create the remediation phase's issue manually (or scope a run to that phase only).
+- If remediation tasks were added and `dev/jira.yml` exists → the remediation tasks have no Jira issue yet. Do **not** re-run `__SPECKIT_COMMAND_TASKSTOISSUES__`: it is not idempotent and has no phase-scoped mode, so a re-run duplicates the existing phase issues. Update Jira manually: create an issue for a new remediation phase, or add the tasks to the issue of the existing phase that received them.
 - If plan was significantly updated → `__SPECKIT_COMMAND_PLAN__` to review architecture
 - If only spec was updated → Review changes and proceed with implementation
 ```
