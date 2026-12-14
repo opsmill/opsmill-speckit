@@ -76,6 +76,21 @@ Each line that the pattern lets through, except the `Status:` line, is the start
 
 With pull request phases, name the pull request in the line of its first chunk, from the current branch: `git branch --show-current`.
 
+#### Tracking page of the stack
+
+When `tasks.md` has pull request phases, show the user a page of the stack, and keep it up to date while the run goes on:
+
+```bash
+python3 .specify/extensions/opsmill/scripts/python/pr_stack.py page <spec directory>
+```
+
+The command writes an HTML file under `.specify/workflows/runs/opsmill-view/` and prints its path. The page draws the trunk, the feature branch, and each pull request as a block on its base: letter, title, branch, Jira key (from a `**Jira:**` line of the phase), open and done tasks, changed lines against the estimate, and state (`to do`, `next`, `implemented`, `pushed`). The command only reads `tasks.md`, git and `gh stack view --json`.
+
+- Run it once after you start the workflow, then when the first chunk of each pull request starts, and when the `Status:` line arrives.
+- In Claude Code, publish the file as an Artifact the first time, then publish the same file again each time, so that the page keeps its URL. Give the user the URL once.
+- With another agent, give the user the path of the file once.
+- The page never stops or fails the run. When the command prints no path, or the publication fails, say so in one line and go on.
+
 **When the `Status:` line arrives, stop the watch first**, so that it sends you nothing after the report. Then go to step 4, and write the report once.
 
 ### 4. Report the result

@@ -8,6 +8,7 @@ Usage:
     pr_stack.py left SPEC_DIR LETTER   print the number of open tasks of a phase in the working tree
     pr_stack.py open SPEC_DIR PHASE    print the number of open tasks in scope, each phase read on its branch
     pr_stack.py table SPEC_DIR         print one Markdown row per pull request
+    pr_stack.py page SPEC_DIR [OUT]    write the tracking page and print its path
 
 A pull request phase of tasks.md has the heading `## Phase <N>: PR <letter> — <title>`
 and a `**Base:**` line: the letter of the pull request it stacks on, or the trunk.
@@ -15,12 +16,14 @@ PHASE is one letter, or `all`. The letter `-` stands for a tasks.md without
 pull request phases, which the run implements on the current branch.
 """
 
+import html
 import json
 import os
 import re
 import subprocess
 import sys
 from dataclasses import dataclass, field
+from datetime import date
 from pathlib import Path
 
 HEADING = re.compile(r"^##\s+Phase\s+(\d+)\s*:\s*(.*?)\s*$")
@@ -32,6 +35,8 @@ BASE_LETTER = re.compile(r"^(?:PR\s+)?([A-Z])\.?$")
 CHANGELOG = re.compile(r"changelog|towncrier", re.IGNORECASE)
 PREFIX = re.compile(r"(?:[a-z]+-)*\d+")
 LEDGER = "opsmill-implement-ledger.md"
+VIEW_DIR = Path(".specify/workflows/runs/opsmill-view")
+TEMPLATE = Path(__file__).with_name("stack_page.html")
 INSTALL = (
     "install the gh stack extension: gh extension install github/gh-stack "
     "(see https://gh.io/stacks)"
@@ -432,6 +437,84 @@ def table(spec_dir: Path) -> str:
     return "\n".join(lines)
 
 
+def jira_site() -> str:
+    path = Path("dev/jira.yml")
+    if not path.exists():
+        return ""
+    found = re.search(r"^cloud:\s*[\"']?([^\"'\s#]+)", path.read_text(), re.MULTILINE)
+    return found.group(1).rstrip("/") if found else ""
+
+
+def page_data(spec_dir: Path) -> dict:
+    plan = plan_of(spec_dir)
+    text = tasks_path(spec_dir).read_text()
+    title = re.search(r"^# Tasks:\s*(.+)$", text, re.MULTILINE)
+    prefix = prefix_of(spec_dir)
+    key = (
+        prefix.upper()
+        if re.fullmatch(r"[a-z]+-\d+", prefix)
+        else spec_dir.resolve().name
+    )
+    trunk, found = rows(spec_dir, plan)
+    site = jira_site()
+    roots = {}
+    for row in found:
+        letter = row.phase.letter
+        while plan.by_letter(letter).base:
+            letter = plan.by_letter(letter).base
+        roots.setdefault(letter, []).append(row)
+    groups = []
+    for members in roots.values():
+        groups.append(
+            {
+                "iso": len(members) == 1,
+                "prs": [
+                    {
+                        "l": r.phase.letter,
+                        "n": r.phase.title,
+                        "j": r.phase.jira,
+                        "ju": f"{site}/browse/{r.phase.jira}"
+                        if site and r.phase.jira
+                        else "",
+                        "b": r.phase.branch,
+                        "s": r.state,
+                        "lines": r.lines,
+                        "est": r.phase.estimate,
+                        "open": r.open,
+                        "done": r.done,
+                        "cl": r.phase.changelog,
+                        "pr": r.pr.get("number") or "",
+                        "pu": r.pr.get("url") or "",
+                    }
+                    for r in members
+                ],
+            }
+        )
+    named = {p.trunk for p in plan.phases if p.trunk}
+    return {
+        "key": key,
+        "title": title.group(1).strip() if title else spec_dir.resolve().name,
+        "trunk": ", ".join(sorted(named)) or "trunk",
+        "feature": trunk,
+        "updated": date.today().isoformat(),
+        "groups": groups,
+    }
+
+
+def page(spec_dir: Path, out: Path | None) -> Path:
+    data = page_data(spec_dir)
+    target = out or VIEW_DIR / f"{spec_dir.resolve().name}-stack.html"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    payload = json.dumps(data).replace("<", "\\u003c")
+    rendered = (
+        TEMPLATE.read_text()
+        .replace("__TITLE__", html.escape(f"{data['key']} delivery stack"))
+        .replace("__STACK_DATA__", payload)
+    )
+    target.write_text(rendered)
+    return target.resolve()
+
+
 def main(argv: list[str]) -> int:
     if len(argv) < 2 or argv[0] not in (
         "check",
@@ -440,11 +523,19 @@ def main(argv: list[str]) -> int:
         "left",
         "open",
         "table",
+        "page",
     ):
         print(__doc__, file=sys.stderr)
         return 2
     command, spec_dir = argv[0], Path(argv[1])
     extra = argv[2] if len(argv) > 2 else ""
+    if command == "page":
+        # The page is a view: a failure never stops the run that asked for it.
+        try:
+            print(page(spec_dir, Path(extra) if extra else None))
+        except Exception as error:  # noqa: BLE001
+            print(f"no tracking page: {error}", file=sys.stderr)
+        return 0
     try:
         if command == "check":
             check(spec_dir, scope_of(extra))

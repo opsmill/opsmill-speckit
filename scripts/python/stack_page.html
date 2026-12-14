@@ -1,0 +1,91 @@
+<title>__TITLE__</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a2540;--ink:#fff;--mute:#9fb3c8;--sky:#8fd3ff;--pink:#ff5c8a;--line:#244b73;--card:#0f3157;--done:#5ee0a0}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));max-width:1240px;margin:0 auto}
+h1{font-weight:300;font-size:clamp(32px,5vw,52px);line-height:1.05;margin:0 0 6px}
+.sub{color:var(--mute);margin:0}
+.kpis{display:flex;flex-wrap:wrap;gap:28px;margin-top:22px}
+.kpi b{display:block;font-size:34px;font-weight:600;line-height:1}
+.kpi span{color:var(--mute);font-size:13px}
+.graph{display:grid;gap:10px;margin-top:8px}
+.trunk{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:14px}
+.trunk i{flex:1;height:2px;background:var(--line)}
+.lane{display:grid;grid-template-columns:28px minmax(0,1fr);gap:0 12px}
+.rail{position:relative}
+.rail::before{content:"";position:absolute;left:13px;top:0;bottom:0;width:2px;background:var(--line)}
+.dot{position:absolute;left:6px;top:22px;width:16px;height:16px;border-radius:50%;background:var(--bg);border:2px solid var(--mute)}
+.done .dot{background:var(--done);border-color:var(--done)}
+.next .dot{border-color:var(--sky);box-shadow:0 0 0 4px rgba(143,211,255,.25)}
+.pr{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:10px;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:4px 14px;align-items:center}
+.done .pr{border-color:var(--done)}
+.next .pr{border-color:var(--sky)}
+.letter{grid-row:span 2;font-size:30px;font-weight:700;color:var(--sky)}
+.done .letter{color:var(--done)}
+.name{font-weight:600}
+.meta{color:var(--mute);font-size:13px;display:flex;flex-wrap:wrap;gap:4px 14px}
+.meta a{color:var(--sky);text-decoration:none}
+.state{grid-row:span 2;font-size:13px;font-weight:600;padding:4px 10px;border-radius:99px;border:1px solid var(--line);white-space:nowrap}
+.done .state{background:var(--done);color:#0a2540;border-color:var(--done)}
+.next .state{color:var(--sky);border-color:var(--sky)}
+.cl{color:var(--pink);font-weight:600}
+.size{display:flex;align-items:center;gap:8px}
+.size u{display:block;height:6px;border-radius:3px;background:var(--sky);text-decoration:none;max-width:120px}
+.over u{background:var(--pink)}
+.group{margin-top:18px}
+h2{font-size:15px;font-weight:600;color:var(--mute);margin:0 0 10px}
+.note{color:var(--mute);font-size:13px;margin-top:22px}
+@media(max-width:520px){.pr{grid-template-columns:34px minmax(0,1fr)}.state{grid-row:auto;grid-column:2;justify-self:start}.letter{font-size:24px}}
+</style>
+
+<div class="band">
+  <h1 id="head"></h1>
+  <p class="sub" id="sub"></p>
+  <div class="kpis" id="kpis"></div>
+</div>
+
+<div class="band" style="padding-top:0">
+  <div class="graph">
+    <div class="trunk" id="trunk"></div>
+    <div class="trunk" style="padding-left:40px" id="feature"></div>
+  </div>
+  <div id="groups"></div>
+  <p class="note" id="note"></p>
+</div>
+
+<script>
+{
+const data=__STACK_DATA__;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const cls={"implemented":"done","pushed":"done","next":"next","to do":"todo"};
+const limit=s=>{const m=String(s||"").match(/\d+/g);return m?Math.max(...m.map(Number)):400};
+const prs=data.groups.flatMap(g=>g.prs);
+const card=p=>{
+  const size=p.lines===null?`estimate ${esc(p.est||"?")}`:`<u style="width:${Math.min(120,Math.round(p.lines/5))}px"></u>${p.lines} / ${esc(p.est||"?")} lines`;
+  const tasks=p.open.length?`open: ${esc(p.open.join(", "))}`:`done: ${p.done.length}`;
+  const jira=p.j?(p.ju?`<a href="${esc(p.ju)}">${esc(p.j)}</a>`:`<span>${esc(p.j)}</span>`):"";
+  const pr=p.pr?(p.pu?`<a href="${esc(p.pu)}">#${esc(p.pr)}</a>`:`<span>#${esc(p.pr)}</span>`):"";
+  return `<div class="lane ${cls[p.s]||"todo"}"><div class="rail"><span class="dot"></span></div>
+<div class="pr"><div class="letter">${esc(p.l)}</div>
+<div class="name">${esc(p.n)}${p.cl?' <span class="cl">· changelog</span>':""}</div>
+<div class="state">${esc(p.s)}</div>
+<div class="meta">${jira}${pr}<span>${esc(p.b)}</span>
+<span class="size${p.lines!==null&&p.lines>limit(p.est)?" over":""}">${size}</span>
+<span>${tasks}</span></div></div></div>`;
+};
+const done=prs.filter(p=>cls[p.s]==="done").length;
+document.getElementById("head").textContent=`${data.key}: ${done} of ${prs.length} pull requests implemented`;
+document.getElementById("sub").textContent=data.title;
+document.getElementById("trunk").innerHTML=`${esc(data.trunk)} <i></i>`;
+document.getElementById("feature").innerHTML=`${esc(data.feature)} · spec documents <i></i>`;
+document.getElementById("groups").innerHTML=data.groups.map(g=>`<div class="group"><h2>${g.iso?"Isolated":"Stack"} on ${esc(data.feature)}</h2>${g.prs.map(card).join("")}</div>`).join("");
+const k=[[`${done} / ${prs.length}`,"implemented"],[prs.reduce((a,p)=>a+p.open.length,0),"open tasks"],[prs.filter(p=>p.s==="pushed").length,"pushed"],[prs.filter(p=>p.cl).length,"with changelog"]];
+document.getElementById("kpis").innerHTML=k.map(([b,s])=>`<div class="kpi"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join("");
+document.getElementById("note").textContent=`Updated ${data.updated}`;
+}
+</script>
