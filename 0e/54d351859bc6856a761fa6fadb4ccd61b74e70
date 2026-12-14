@@ -1,0 +1,21 @@
+.github/scripts/tests/workflows/test_shell_source.py
+  s_1f6dfe11dae3e2::t_17d5a7cdb8d7da 1-26
+workflows/opsmill-implement/workflow.yml
+  s_1f6dfe11dae3e2::t_20f8c85293b9df 39-40,43,51-52,54,65-67,69,71,83-85,96-98
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0e54d351859bc6856a761fa6fadb4ccd61b74e70",
+  "prompts": {},
+  "sessions": {
+    "s_1f6dfe11dae3e2": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "01838f4f-e770-4418-b399-a6f4888cdbe4",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Pol Michel <polmichel29@gmail.com>"
+    }
+  }
+}
