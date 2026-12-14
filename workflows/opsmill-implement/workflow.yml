@@ -60,6 +60,8 @@ steps:
 
   # The ledger outlives a run that does not end DONE: the report phase deletes
   # it only then. It starts with the base commit, which the next run reads.
+  # When the recorded base commit is no longer an ancestor of HEAD, for example
+  # after a rebase, the ledger takes the base commit of this run.
   - id: ledger
     type: shell
     env:
@@ -67,8 +69,9 @@ steps:
       BASE: "{{ steps.base.output.stdout }}"
     run: >-
       l="$SPEC_DIR/opsmill-implement-ledger.md";
-      grep -q '^Base commit: ' "$l" 2>/dev/null
-      || printf '# Implementation ledger\n\nBase commit: %s\n' "$BASE" > "$l"
+      if grep -q '^Base commit: ' "$l" 2>/dev/null;
+      then sed -i.bak "s/^Base commit: .*/Base commit: $BASE/" "$l" && rm -f "$l.bak";
+      else printf '# Implementation ledger\n\nBase commit: %s\n' "$BASE" > "$l"; fi
 
   # One chunk of tasks.md per pass, each in its own agent process. The pass is
   # repeated while tasks.md has unticked tasks and the last chunk ticked at
