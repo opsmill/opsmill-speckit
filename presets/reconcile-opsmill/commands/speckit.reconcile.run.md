@@ -82,7 +82,7 @@ Analyze the user's **Gap Report** and normalize it into structured remediation i
 |----------|----------------|--------|
 | **Wiring & Navigation** | Missing routes, menu items, sidebar links | Add to `plan.md`, create tasks in `tasks.md` |
 | **Contracts** | API field mismatches, missing headers | Update `plan.md` contracts, create tasks |
-| **Acceptance Criteria** | Implementation behaves differently than planned | Update `spec.md` scenarios/criteria |
+| **Behavior** | Implementation behaves differently than planned | Update `spec.md` requirements, scenarios, success criteria |
 | **Test Coverage** | New wiring/navigation without verification | Add task for Integration Test |
 | **Logic/UX** | Success toasts missing, error handling gaps | Add tasks for implementation |
 
@@ -127,7 +127,7 @@ Before making any edits, produce a brief impact map:
 ### Sync Impact Map
 | Artifact | Changes | Tasks Generated |
 |----------|---------|-----------------|
-| `spec.md` | Update AC-04, add User Scenario "Error Handling" | None |
+| `spec.md` | Amend FR-004, add an Acceptance Scenario to User Story 1 | None |
 | `plan.md` | Add Route `/settings`, update API contract | None |
 | `tasks.md` | Append remediation tasks | T045, T046, T047 |
 ```
@@ -145,8 +145,11 @@ Before making any edits, produce a brief impact map:
 **Scope**: If scope flags were parsed from `$ARGUMENTS`, restrict edits to the selected artifacts and skip the others — `--spec-only` selects 4.1, `--plan-only` 4.2, `--tasks-only` 4.3. Omit the skipped artifacts from the Impact Map (Step 3) and the Sync Impact Report (Step 5). With no flag, run all three subsections.
 
 ### 4.1 Update Specification (`spec.md`)
-- **Acceptance Criteria**: Amend existing criteria or add new ones to reflect the shipped reality.
-- **User Scenarios**: Add missing scenarios discovered during implementation (e.g., specific edge cases).
+Amend only the sections an approved item reaches, using the section names of the Spec Kit spec template:
+- **Functional Requirements**: Amend `FR-XXX` entries or add new ones, continuing the existing numbering, to reflect the shipped reality.
+- **Acceptance Scenarios**: Amend or add Given/When/Then scenarios under the affected user story.
+- **Edge Cases**: Add edge cases discovered during implementation.
+- **Success Criteria**: Amend `SC-XXX` entries when a measurable outcome changed.
 - **Revision Note**: Add the note under a `## Revisions` heading at the end of the file, creating that heading if it does not exist:
   ```markdown
   ## Revisions
@@ -193,7 +196,7 @@ Output the final report:
 ## Changed Files
 | File (absolute path) | Change Summary |
 |----------------------|----------------|
-| `/absolute/path/to/spec.md` | Updated AC, Scenarios |
+| `/absolute/path/to/spec.md` | Amended FR-004, added Acceptance Scenario |
 | `/absolute/path/to/plan.md` | Updated Routing/Contracts |
 | `/absolute/path/to/tasks.md` | Added [N] remediation tasks |
 
