@@ -1,6 +1,6 @@
 # taskstoissues-jira
 
-A spec-kit preset that **overrides** the native `speckit.taskstoissues` command with a Jira-flavored implementation. One Jira issue is created per `## Phase N:` block in `tasks.md` that has at least one unchecked task (not per task line); a phase whose tasks are all checked gets no issue; inter-task `T<NNN>` mentions are resolved at phase granularity and emitted as `Blocks` issue links between phase issues (transitively reduced). All Atlassian traffic goes through the Atlassian MCP.
+A spec-kit preset that **overrides** the native `speckit.taskstoissues` command with a Jira-flavored implementation. One Jira issue is created per `## Phase N:` block in `tasks.md` that has at least one unchecked task (not per task line); a phase whose tasks are all checked gets no issue; inter-task `T<NNN>` mentions are resolved at phase granularity and emitted as `Blocks` issue links between phase issues (transitively reduced). When `speckit.opsmill.prep` split the feature into pull requests, each phase is one pull request: its issue opens with the branch, the base and the changelog decision of that pull request, and the `Blocks` links follow the `**Base**` lines, so that they give the order in which the stacked pull requests merge. All Atlassian traffic goes through the Atlassian MCP.
 
 ## Install
 

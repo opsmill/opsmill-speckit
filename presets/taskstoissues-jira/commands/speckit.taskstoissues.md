@@ -99,6 +99,7 @@ You **MUST** consider the user input before proceeding (if not empty).
 
 7. **Parse `tasks.md` by phase**: Walk the file top-to-bottom and split it into phases, where a phase starts at a `## Phase <N>: <title>` header and ends at the next `## Phase` header (or end of file). For each phase capture:
    - `phase_number` (`<N>`) and `phase_title` (`<title>`) from the header line
+   - `delivery_block`: when the phase is one pull request, the `**Branch**`, `**Base**`, `**Changelog**` and `**Estimated size**` lines under the header, and the paragraph that follows them, which says what the pull request delivers. A phase is one pull request when it has a `**Base**` line: `**Base**: trunk`, or `**Base**: PR <letter>` for the pull request that it is stacked on. Capture that base as `base`.
    - `goal_block`: the `**Goal**:` paragraph immediately under the header, if present
    - `independent_test_block`: the `**Independent Test**:` paragraph, if present
    - `tasks`: every unchecked `- [ ] T<NNN> …` line inside the phase, preserved verbatim including its `[P]` and `[US<N>]` tags and trailing file paths, together with its indented continuation lines up to the next task line, header or unindented paragraph. Skip tasks already checked (`- [x]`), with their continuation lines.
@@ -106,7 +107,7 @@ You **MUST** consider the user input before proceeding (if not empty).
    - `files`: the union of affected file paths across the phase's task lines (trailing the summary or on subsequent indented lines), deduplicated and sorted.
    - `exit_criteria`: any trailing `**Exit criteria**` / `**Checkpoint**` paragraph in the phase, if present.
 
-   Skip phases that contain zero unchecked tasks. Build an ordered list `phases: [{phase_number, phase_title, story, goal_block, independent_test_block, tasks, files, exit_criteria}]`.
+   Skip phases that contain zero unchecked tasks. Build an ordered list `phases: [{phase_number, phase_title, story, delivery_block, base, goal_block, independent_test_block, tasks, files, exit_criteria}]`.
 
 8. **Create one Jira issue per phase**: For each parsed phase, call `mcp__claude_ai_Atlassian__createJiraIssue` with:
    - `cloudId` from step 3.
@@ -123,12 +124,13 @@ You **MUST** consider the user input before proceeding (if not empty).
      - `Phase 1: US2 — Bulk import` → `"Bulk import"`
      - `Phase 2: (Beta) Pagination on lists` → `"(Beta) Pagination on lists"`
    - `description` composed in this order:
-     1. The `goal_block` (if any).
-     2. The `independent_test_block` (if any).
-     3. A `## Tasks` section containing the phase's tasks as a markdown checklist — each entry is the verbatim `- [ ] T<NNN> …` line followed by its indented continuation lines.
-     4. A `## Files` section listing each affected path from `files` as a bullet.
-     5. A `## Exit criteria` section reproducing `exit_criteria` (if any).
-     6. A trailing line `_Source:_ <relative path from repo root to tasks.md>`.
+     1. The `delivery_block` (if any).
+     2. The `goal_block` (if any).
+     3. The `independent_test_block` (if any).
+     4. A `## Tasks` section containing the phase's tasks as a markdown checklist — each entry is the verbatim `- [ ] T<NNN> …` line followed by its indented continuation lines.
+     5. A `## Files` section listing each affected path from `files` as a bullet.
+     6. A `## Exit criteria` section reproducing `exit_criteria` (if any).
+     7. A trailing line `_Source:_ <relative path from repo root to tasks.md>`.
    - `additional_fields`:
      - `assignee`: `{ accountId: <resolved accountId> }`
      - `labels`: `labels_default` (from `dev/jira.yml`) + `US<story>` if the phase has a `story` value
@@ -145,7 +147,11 @@ You **MUST** consider the user input before proceeding (if not empty).
    > [!CAUTION]
    > If any `createJiraIssue` call fails mid-run, **stop immediately**. Print the partial `phase_number -> issueKey` map and instruct: `> Partial run — delete the issues listed above manually in Jira before re-running. This skill is not idempotent in v1.` Do not retry, do not roll back automatically.
 
-9. **Create phase-level dependency links**: After every phase issue exists, derive the phase dependency graph from `T<NNN>` mentions inside each phase's task bodies:
+9. **Create phase-level dependency links**: After every phase issue exists, derive the phase dependency graph.
+
+   **When the phases are pull requests** (at least one phase has a `base`), the links follow the stacks, and the `T<NNN>` mentions are not read: a task of a lower pull request can name a task of a higher one, and a link from that mention would contradict the order in which the pull requests merge. For each phase whose `base` is `PR <letter>`, emit one edge `(phase of PR <letter>) -> (this phase)`. A phase whose `base` is `trunk` gets no incoming edge. When the phase of `PR <letter>` got no issue because all its tasks are checked, emit no edge for it. Then go to sub-step 4.
+
+   **Otherwise**, derive the graph from `T<NNN>` mentions inside each phase's task bodies:
    1. Build a `tid -> phase_number` index from the parse in step 7 — every `T<NNN>` owned by a phase maps to that phase's `phase_number`.
    2. For each phase `P`, scan its task bodies for `T<NNN>` mentions whose owning phase is **not** `P` itself. For each such mention, emit a directed edge `(phase_of_mentioned_tid) -> P` (the phase that owns the cited task blocks `P`).
    3. Deduplicate edges, then apply a transitive reduction so only direct edges remain. If the graph has `A -> B`, `B -> C`, and `A -> C`, drop `A -> C`.
@@ -158,7 +164,7 @@ You **MUST** consider the user input before proceeding (if not empty).
    > [!CAUTION]
    > If any `createIssueLink` call fails, **stop immediately**: create no further links and do not print the summary of step 10. Print the full `phase_number -> issueKey` map, the links already created, and instruct: `> Partial run — delete the issues listed above manually in Jira before re-running. This skill is not idempotent in v1.` Do not retry, do not roll back automatically.
 
-   Phase headers and `[P]` markers remain sequencing hints only — they are **not** first-class dependencies and must not produce link edges. The link source is exclusively `T<NNN>` mentions.
+   Phase headers and `[P]` markers remain sequencing hints only — they are **not** first-class dependencies and must not produce link edges. The link source is exclusively the `**Base**` lines when the phases are pull requests, and `T<NNN>` mentions otherwise.
 
 10. **Summary output**: Print a markdown table mapping `Phase` → `IssueKey` → `Summary`. Do not edit `tasks.md` automatically; the user can paste the mapping back if they want.
 
