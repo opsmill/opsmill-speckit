@@ -1,0 +1,226 @@
+<title>Workflow view</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:search" content="Live graph of the opsmill spec-driven workflows for one feature: the phases of preparation and implementation as boxes and arrows, the phase that runs now, the loops with their pass counts, and the steps that stop a run. Looks like an instrument panel with a flow diagram.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE work, live instrument
+   IDEA a control-room flow panel: phases as blocks on a rail, loops as arcs, stops in red
+   PICTURE the workflow graph, full width, drawn by ELK
+   COLOUR aluminium ground, black ink, signal orange for now, red for stops
+   TYPE Geist + Geist Mono
+   LAYOUT header strip with the feature and the frames, the graph under it, file chips last */
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--panel:light-dark(#f7f7f8,#1c1e21);--ink:light-dark(#111214,#ececee);--mute:light-dark(#6b6f76,#8d9199);--line:light-dark(#c3c6cc,#3a3d43);--now:#ff4f00;--stop:light-dark(#d1242f,#ff6b6b);--done:light-dark(#111214,#e6e6e8);--doneink:light-dark(#f7f7f8,#141517)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Geist,system-ui,sans-serif}
+.band{padding-block:20px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+header{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;border-bottom:1px solid var(--line)}
+h1{font:700 clamp(22px,3vw,30px)/1.1 Geist,sans-serif;letter-spacing:-.02em;margin:0;overflow-wrap:anywhere}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{display:inline-flex;gap:6px;align-items:center;font:500 13px "Geist Mono",monospace;padding:3px 9px;border:1px solid var(--line);border-radius:12px;background:var(--panel);white-space:nowrap}
+.chip i{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.chip.running i{background:var(--now);animation:pulse 1.2s infinite}
+.chip.completed i{background:var(--done)}
+.chip.failed i{background:var(--stop)}
+.chip.file{opacity:.45}.chip.file.on{opacity:1}
+.stage{position:relative;overflow:auto;padding-block:8px}
+svg{display:block}
+svg text{font-family:Geist,sans-serif}
+.node rect{rx:8}
+.n-todo rect{fill:var(--panel);stroke:var(--mute);stroke-dasharray:4 3}
+.n-todo text{fill:var(--mute)}
+.n-done rect{fill:var(--done);stroke:var(--done)}
+.n-done text{fill:var(--doneink)}
+.n-running rect{fill:var(--now);stroke:var(--now);animation:pulse 1.2s infinite}
+.n-running text{fill:#fff}
+.n-failed rect{fill:var(--stop);stroke:var(--stop)}
+.n-failed text{fill:#fff}
+.stopn rect{fill:none;stroke:var(--stop);stroke-width:1.5}
+.stopn text{fill:var(--stop)}
+.stopn.n-failed rect{fill:var(--stop)}.stopn.n-failed text{fill:#fff}
+.frame rect{fill:none;stroke:var(--line);stroke-width:1.5}
+.ftitle{fill:var(--mute);font:500 13px "Geist Mono",monospace;paint-order:stroke;stroke:var(--bg);stroke-width:6px}
+.e{fill:none;stroke-width:1.6}
+.e-main{stroke:var(--ink)}
+.e-rework{stroke:var(--mute);stroke-dasharray:5 4}
+.e-loop{stroke:var(--mute)}
+.e-exit{stroke:var(--stop);stroke-dasharray:3 3;stroke-width:1.2}
+.e-hot{stroke:var(--now)!important;stroke-width:2.6;stroke-dasharray:7 5;animation:flow 1s linear infinite}
+.lbl{font:500 12px "Geist Mono",monospace;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.lbl.exit{fill:var(--stop)}.lbl.hot{fill:var(--now)}
+.badge{font:500 11px "Geist Mono",monospace}
+.node rect.guard,.legend .guard{fill:var(--stop);stroke:none;stroke-dasharray:none;animation:none}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font:500 12px/1.5 "Geist Mono",monospace;padding:6px 9px;border-radius:6px;white-space:pre;display:none;z-index:2}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font:500 12px "Geist Mono",monospace;color:var(--mute);border-top:1px solid var(--line)}
+.legend span{display:inline-flex;gap:6px;align-items:center}
+.sw{width:22px;height:12px;border-radius:3px;display:inline-block}
+.msg{color:var(--mute);font:500 13px "Geist Mono",monospace}
+@keyframes pulse{50%{opacity:.55}}
+@keyframes flow{to{stroke-dashoffset:-12}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<header class="band">
+  <h1 id="feature"></h1>
+  <div class="chips" id="frames"></div>
+  <div class="chips" id="updated"></div>
+</header>
+<div class="band stage" id="stage"><p class="msg" id="msg">…</p></div>
+<div class="band chips" id="files"></div>
+<div class="band legend">
+  <span><i class="sw" style="background:var(--done)"></i>done</span>
+  <span><i class="sw" style="background:var(--now)"></i>now</span>
+  <span><i class="sw" style="border:1px dashed var(--mute)"></i>next</span>
+  <span><i class="sw" style="border:1.5px solid var(--stop)"></i>stop</span>
+  <span><svg width="26" height="12"><path d="M2 6H24" stroke="var(--now)" stroke-width="2.6" stroke-dasharray="7 5"/></svg>possible next</span>
+  <span><svg width="12" height="12"><rect x="2" y="2" width="8" height="8" class="guard"/></svg>check</span>
+</div>
+<div id="tip"></div>
+<script id="data" type="application/json">/*DATA*/null</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/elkjs/0.9.3/elk.bundled.js"></script>
+<script>
+{
+const data = JSON.parse(document.getElementById('data').textContent);
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dur = v => { const s = Math.round(v || 0); return !s ? '' : s < 60 ? s + 's' : s < 3600 ? Math.floor(s / 60) + 'm' + String(s % 60).padStart(2, '0') : Math.floor(s / 3600) + 'h' + String(Math.floor(s % 3600 / 60)).padStart(2, '0'); };
+const short = id => String(id).replace(/^opsmill-/, '');
+
+function header() {
+  $('feature').textContent = data.feature;
+  $('frames').innerHTML = data.frames.map(f =>
+    `<span class="chip ${esc(f.status || '')}"><i></i>${esc(short(f.id))}${f.seconds ? ' · ' + esc(dur(f.seconds)) : ''}</span>`).join('');
+  $('updated').innerHTML = `<span class="chip ${data.live ? 'running' : ''}"><i></i>${data.live ? 'live' : 'idle'} · ${esc(data.updated.slice(11, 16))}</span>`;
+  $('files').innerHTML = data.files.map(f => `<span class="chip file ${f.present ? 'on' : ''}">${esc(f.name)}</span>`).join('');
+}
+
+const size = n => n.kind === 'agent' ? {width: Math.max(132, n.label.length * 8.6 + 28), height: 54}
+  : n.kind === 'stop' ? {width: 104, height: 30} : {width: 30, height: 30};
+
+function edgeLabel(e) {
+  const parts = [];
+  if (e.label) parts.push(e.label);
+  if (e.loop && e.loop.max) parts.push((e.kind === 'exit' ? e.loop.max : e.loop.count) + '/' + e.loop.max);
+  if (e.kind === 'loop' && !e.label) parts.unshift('↻');
+  return parts.join(' · ');
+}
+
+const OPTIONS = {
+  'elk.algorithm': 'layered', 'elk.direction': 'RIGHT', 'elk.edgeRouting': 'ORTHOGONAL',
+  'elk.spacing.nodeNode': '26', 'elk.layered.spacing.nodeNodeBetweenLayers': '46', 'elk.spacing.edgeLabel': '4',
+  'elk.padding': '[top=40,left=18,bottom=18,right=18]'};
+const GAP = 60;
+
+async function draw() {
+  const byId = Object.fromEntries(data.nodes.map(n => [n.id, n]));
+  const running = new Set(data.nodes.filter(n => n.state === 'running').map(n => n.id));
+  const frames = data.frames.map(f => f.id);
+  // Each workflow is laid out on its own and the frames are stacked, so the page stays narrow.
+  const home = n => frames.includes(n.frame) ? n.frame : n.id === '/done' ? frames[frames.length - 1] : frames[0];
+  const elk = new ELK();
+  const laid = [];
+  const cross = [];
+  for (const f of frames) {
+    const graph = {id: 'frame:' + f, layoutOptions: OPTIONS, children: [], edges: []};
+    for (const n of data.nodes.filter(n => home(n) === f)) graph.children.push({id: n.id, ...size(n)});
+    data.edges.forEach((e, i) => {
+      if (!byId[e.source] || !byId[e.target]) return;
+      const a = home(byId[e.source]), b = home(byId[e.target]);
+      if (a !== f) return;
+      if (b !== f) { if (!cross.includes(i)) cross.push(i); return; }
+      const text = edgeLabel(e);
+      graph.edges.push({id: 'e' + i, sources: [e.source], targets: [e.target],
+        labels: text ? [{text, width: text.length * 7.4 + 8, height: 16}] : []});
+    });
+    laid.push(await elk.layout(graph));
+  }
+  const abs = {}, shapes = [], frameBoxes = [];
+  let y = 0, W = 0;
+  for (const g of laid) {
+    frameBoxes.push({id: g.id, x: 0, y, width: g.width, height: g.height});
+    abs[g.id] = {x: 0, y};
+    for (const c of g.children) { abs[c.id] = {x: c.x, y: y + c.y}; shapes.push({...c, y: y + c.y}); }
+    W = Math.max(W, g.width);
+    y += g.height + GAP;
+  }
+  const H = Math.max(y - GAP, 40);
+  let svg = `<svg width="100%" style="max-width:${Math.ceil(W) + 8}px" viewBox="-4 -4 ${Math.ceil(W) + 8} ${Math.ceil(H) + 8}" role="img" aria-label="workflow graph">
+  <defs>${['ink','mute','now','stop'].map(c => `<marker id="a-${c}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--${c})"/></marker>`).join('')}</defs>`;
+  const titles = [];
+  for (const s of frameBoxes) {
+    const f = data.frames.find(f => 'frame:' + f.id === s.id);
+    const meta = [short(f.id), f.run, f.status, dur(f.seconds)].filter(Boolean).join(' · ');
+    svg += `<g class="frame"><rect x="${s.x}" y="${s.y}" width="${s.width}" height="${s.height}" rx="12"/></g>`;
+    titles.push(`<text class="ftitle" x="${s.x + 16}" y="${s.y + 24}">${esc(meta)}</text>`);
+  }
+  const edges = [], labels = [];
+  const style = e => {
+    const hot = running.has(e.source);
+    const color = hot ? 'now' : e.kind === 'exit' ? 'stop' : e.kind === 'main' ? 'ink' : 'mute';
+    return {hot, color, cls: `e e-${e.kind}${hot ? ' e-hot' : ''}`};
+  };
+  for (const g of laid) for (const oe of g.edges || []) {
+    const e = data.edges[+oe.id.slice(1)];
+    const o = {x: 0, y: abs[g.id].y};
+    const sec = (oe.sections || [])[0];
+    if (!sec) continue;
+    const pts = [sec.startPoint, ...(sec.bendPoints || []), sec.endPoint].map(p => `${(p.x + o.x).toFixed(1)},${(p.y + o.y).toFixed(1)}`);
+    const st = style(e);
+    edges.push(`<polyline class="${st.cls}" points="${pts.join(' ')}" marker-end="url(#a-${st.color})"/>`);
+    for (const l of oe.labels || []) {
+      labels.push(`<text class="lbl${e.kind === 'exit' ? ' exit' : ''}${st.hot ? ' hot' : ''}" x="${(l.x + o.x + 4).toFixed(1)}" y="${(l.y + o.y + 12).toFixed(1)}">${esc(l.text)}</text>`);
+    }
+  }
+  for (const i of cross) {
+    const e = data.edges[i];
+    const a = shapes.find(s => s.id === e.source), b = shapes.find(s => s.id === e.target);
+    if (!a || !b) continue;
+    const x1 = a.x + a.width / 2, y1 = a.y + a.height, x2 = b.x + b.width / 2, y2 = b.y;
+    const mid = abs['frame:' + home(byId[e.target])].y - GAP / 2;
+    const st = style(e);
+    edges.push(`<polyline class="${st.cls}" points="${x1},${y1} ${x1},${mid} ${x2},${mid} ${x2},${y2 - 2}" marker-end="url(#a-${st.color})"/>`);
+    const text = edgeLabel(e);
+    if (text) labels.push(`<text class="lbl${st.hot ? ' hot' : ''}" x="${Math.min(x1, x2) + 8}" y="${mid - 6}">${esc(text)}</text>`);
+  }
+  svg += edges.join('');
+  for (const s of shapes.filter(s => byId[s.id])) {
+    const n = byId[s.id];
+    const cls = `node n-${n.state}${n.kind === 'stop' ? ' stopn' : ''}`;
+    const tip = esc([n.label, n.state, n.passes ? '×' + n.passes : '', dur(n.seconds), n.verdict || '',
+      n.progress ? n.progress.done + '/' + n.progress.total + ' tasks' : '', n.guard ? 'check after' : '', n.guard_before ? 'check before' : ''].filter(Boolean).join('\n'));
+    if (n.kind === 'start' || n.kind === 'end') {
+      const fill = n.state === 'done' ? 'var(--done)' : 'var(--panel)';
+      svg += `<g class="node" data-tip="${tip}"><circle cx="${s.x + 15}" cy="${s.y + 15}" r="${n.kind === 'end' ? 13 : 9}" fill="${fill}" stroke="var(--ink)" stroke-width="${n.kind === 'end' ? 3 : 1.5}"/></g>`;
+      continue;
+    }
+    if (n.kind === 'stop') {
+      svg += `<g class="${cls}" data-tip="${tip}"><rect x="${s.x}" y="${s.y}" width="${s.width}" height="${s.height}" rx="15"/><text x="${s.x + s.width / 2}" y="${s.y + 19}" text-anchor="middle" class="badge">${esc(n.label)}</text></g>`;
+      continue;
+    }
+    const sub = [n.verdict, n.progress ? n.progress.done + '/' + n.progress.total : '', dur(n.seconds)].filter(Boolean).join(' · ');
+    svg += `<g class="${cls}" data-tip="${tip}"><rect x="${s.x}" y="${s.y}" width="${s.width}" height="${s.height}"/>
+      <text x="${s.x + 12}" y="${s.y + (sub ? 22 : 32)}" font-weight="700" font-size="15">${esc(n.label)}</text>
+      ${sub ? `<text x="${s.x + 12}" y="${s.y + 41}" class="badge">${esc(sub)}</text>` : ''}
+      ${n.passes > 1 ? `<text x="${s.x + s.width - 10}" y="${s.y + 18}" text-anchor="end" class="badge">×${n.passes}</text>` : ''}
+      ${n.guard ? `<rect class="guard" x="${s.x + s.width - 9}" y="${s.y + s.height - 9}" width="7" height="7" rx="1"/>` : ''}
+      ${n.guard_before ? `<rect class="guard" x="${s.x + 2}" y="${s.y + s.height - 9}" width="7" height="7" rx="1"/>` : ''}</g>`;
+  }
+  svg += labels.join('') + titles.join('') + '</svg>';
+  $('stage').innerHTML = svg;
+  const tipEl = $('tip');
+  $('stage').querySelectorAll('[data-tip]').forEach(g => {
+    g.addEventListener('mousemove', ev => { tipEl.textContent = g.dataset.tip; tipEl.style.display = 'block'; tipEl.style.left = ev.clientX + 14 + 'px'; tipEl.style.top = ev.clientY + 14 + 'px'; });
+    g.addEventListener('mouseleave', () => { tipEl.style.display = 'none'; });
+  });
+}
+
+header();
+if (typeof ELK === 'undefined') { $('msg').textContent = 'ELK.js not loaded'; }
+else draw().catch(err => { $('msg').textContent = 'layout error: ' + err.message; });
+// A page opened as a local file during a run reloads itself.
+if (data.live && location.protocol === 'file:') setTimeout(() => location.reload(), 15000);
+}
+</script>

@@ -80,6 +80,21 @@ Each line that the pattern lets through, except the `Status:` line, is the start
 
 A step of a repeated pass carries the pass number, for example `design:critique:1` for the second critique.
 
+#### Live view
+
+Keep a graph of the run in front of the user: the phases of the feature, the phase that runs now, the transitions that can follow, and the loops with their pass counts. Draw it once the workflow has started, and again after each line that the watch lets through, the `Status:` line included. Run from the repository root:
+
+```bash
+python3 .specify/extensions/opsmill/scripts/python/workflow_view.py
+```
+
+It writes one HTML page per feature and prints three lines: `page:`, the path of the page, `url-file:`, the file that keeps the URL of the published page, and `url:`, that URL or `none`.
+
+- In Claude Code, publish the page as it is with the Artifact tool: it is already designed. Pass the `url` when it is not `none`, so that the user keeps one link for the feature, and `icon: "diagram"` on the first publish. Write the URL that the first publish returns to the `url-file`. Give the user the link once, the first time.
+- Elsewhere, give the user the path of the page once, the first time: opened in a browser, it reloads itself while the run lasts.
+
+The view never changes the run. When the script or the publish fails, say so once in one short line, go on following the run, and try again at the next phase. Do not tell the user about each update of the page.
+
 **When the `Status:` line arrives, stop the watch first**, so that it sends you nothing after the report. Then go to step 4, and write the report once.
 
 ### 4. Report the result
