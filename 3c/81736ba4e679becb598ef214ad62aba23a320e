@@ -1,0 +1,21 @@
+scripts/python/delivery.py
+  s_4208166a9b6bb7::t_1f1b9ffb3f2e35 1-453
+.github/scripts/tests/workflows/test_delivery.py
+  s_4208166a9b6bb7::t_e77302697714ea 1-252
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "3c81736ba4e679becb598ef214ad62aba23a320e",
+  "prompts": {},
+  "sessions": {
+    "s_4208166a9b6bb7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8b7fa05b-056f-4c75-812c-ebf19cda3da8",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Pol Michel <polmichel29@gmail.com>"
+    }
+  }
+}
