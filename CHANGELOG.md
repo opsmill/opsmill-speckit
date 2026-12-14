@@ -13,6 +13,102 @@ Before 1.5.0 there were no bundles: each tag released the extension at the
 tag's version, and the presets shared one collection version, 1.0.0 in
 `v1.1.0`, 1.1.0 in `v1.2.0` and 1.2.0 in `v1.4.0`.
 
+## [1.6.0] - 2026-12-14
+
+Delivery of a large feature as stacked pull requests. The preparation splits
+`tasks.md` into one phase per pull request, the implementation builds each
+pull request on its own branch of a `gh stack` stack, and a new command opens
+the pull requests.
+
+| Bundle or component | Kind | Version | Source |
+|---|---|---|---|
+| `opsmill-sdd` | bundle | 1.1.0 | opsmill-speckit |
+| `opsmill-jira` | bundle, includes `opsmill-sdd` | 1.1.0 | opsmill-speckit |
+| `opsmill` | extension | 1.6.0 | opsmill-speckit |
+| `critique-opsmill` | preset | 1.5.1 | opsmill-speckit |
+| `jira-branch` | preset | 1.5.1 | opsmill-speckit |
+| `reconcile-opsmill` | preset | 1.5.1 | opsmill-speckit |
+| `taskstoissues-jira` | preset | 1.6.0 | opsmill-speckit |
+| `opsmill-prep` | workflow, in `opsmill-sdd` | 1.1.0 | opsmill-speckit |
+| `opsmill-implement` | workflow, in `opsmill-sdd` | 1.1.0 | opsmill-speckit |
+| `opsmill-auto` | workflow, in `opsmill-sdd` | 1.0.1 | opsmill-speckit |
+| `checkpoint` | extension | 1.0.0 | [aaronrsun/spec-kit-checkpoint](https://github.com/aaronrsun/spec-kit-checkpoint/releases/tag/v1.0.0) |
+| `critique` | extension | 1.0.0 | [arunt14/spec-kit-critique](https://github.com/arunt14/spec-kit-critique/releases/tag/v1.0.0) |
+| `reconcile` | extension | 1.3.1 | [stn1slv/spec-kit-reconcile](https://github.com/stn1slv/spec-kit-reconcile/releases/tag/v1.3.1) |
+| `git` | extension, in `opsmill-jira` | 1.0.1 | ships with Spec Kit |
+
+### opsmill-prep 1.1.0
+
+#### Added
+- A delivery phase, after the alignment check. It estimates the size of the
+  feature. A feature of about 500 changed lines or fewer stays one pull
+  request. A larger one is split: `tasks.md` gets one phase per pull request,
+  each with its branch, its base, its estimated size and whether it needs a
+  changelog entry, and `plan.md` gets a `## Delivery` section.
+- The workflow stops with a `BLOCKED:` reason when the delivery phase prints
+  no `DELIVERY` line, when the split declares a base or a branch that
+  `gh stack` cannot hold, or when the split lost a task.
+
+### opsmill-implement 1.1.0
+
+#### Added
+- When `tasks.md` splits the feature into pull requests, a run builds one
+  stack: it creates the branch of each pull request with `gh stack init` and
+  `gh stack add`, implements the tasks of its phase, and runs the review on
+  the diff of that pull request before it stacks the next one. It does not
+  wait for a person to review a pull request. It stops at a pull request that
+  keeps open tasks.
+- The workflow stops with a `BLOCKED:` reason when `gh stack` is not
+  installed or refuses a branch.
+
+#### Changed
+- The open tasks are counted by `delivery.py` of the `opsmill` extension, so
+  the workflow requires `opsmill` 1.6.0. A `tasks.md` that declares no branch
+  runs as before: one branch, one review.
+- The run checks that the working tree is clean before it reads the base
+  commit.
+
+### opsmill 1.6.0
+
+#### Added
+- `speckit.opsmill.prep-delivery`, the delivery phase of `opsmill-prep`. Its
+  rules: one concern and about 500 changed lines per pull request, tests with
+  the code they cover, a product that works after each merge, a separate
+  stack for a pull request that needs none of the others, and a changelog
+  entry only in a pull request whose change a user can notice.
+- `/speckit.opsmill.deliver`: pushes the branches of a stack and opens or
+  updates its pull requests with `gh stack submit`, as drafts unless asked
+  otherwise, then gives each one the title and the description of its phase.
+- `scripts/python/delivery.py`: checks the delivery plan of a `tasks.md`,
+  prepares the branch of the next pull request, counts the open tasks of a
+  stack, and lists the stacks of a feature with their branches.
+
+#### Changed
+- The chunk phase implements only the phase of the current branch, and never
+  creates or switches a branch.
+- The review phase writes one `## Review` section per pull request, treats a
+  missing changelog entry of a pull request that requires one as a high
+  finding, and commits its fixes on the branch of the pull request.
+- The report phase reports one stack: its pull requests with their branches,
+  the review of each one, and the stacks that are left to implement. The
+  report of a second stack has its own file name.
+- prep, implement and auto report the delivery plan, and follow the steps of
+  nested passes such as `phases:chunks:1:chunk:1`.
+
+### taskstoissues-jira 1.6.0
+
+#### Changed
+- When the phases of `tasks.md` are pull requests, the issue of each phase
+  opens with its branch, its base and its changelog decision, and the
+  `Blocks` links follow the `**Base**` lines instead of the `T<NNN>`
+  mentions, so they give the order in which the stacked pull requests merge.
+
+### opsmill-sdd 1.1.0, opsmill-jira 1.1.0
+
+#### Changed
+- Pin `opsmill` 1.6.0, `opsmill-prep` 1.1.0 and `opsmill-implement` 1.1.0.
+  `opsmill-jira` also pins `taskstoissues-jira` 1.6.0.
+
 ## [1.5.2] - 2026-12-14
 
 Fixes of the workflows, the commands and the presets, found in review of the
