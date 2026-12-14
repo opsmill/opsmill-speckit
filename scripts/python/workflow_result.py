@@ -121,19 +121,31 @@ def step_ids(source: str) -> list[str]:
     return re.findall(r"^- id: (\S+)", steps, re.MULTILINE)
 
 
+def verdict_of(line: str) -> str:
+    return line.split(" -> ", 1)[1]
+
+
 def tree_verdicts(container: dict, ids: list[str], prefix: str) -> list[str]:
-    """The verdict line of each step of the execution tree, below the given container."""
+    """The verdict line of each step of the execution tree, below the given container.
+
+    The lines follow the order of the run: the steps inside a step come before
+    its own output, which leaves out a verdict that repeats one of theirs, such
+    as the output of a nested workflow.
+    """
     lines = []
     for index, node in enumerate(container.get("nodes", [])):
         name = f"{prefix}.{ids[index]}" if index < len(ids) else f"{prefix}.?"
-        lines += output_verdicts(name, (node.get("result") or {}).get("output") or {})
+        inner = []
         binding = node.get("binding") or {}
         child_ids = step_ids(str(binding.get("definition") or ""))
         for child in node.get("children", []):
             # The passes of a loop after the first one do not repeat its steps.
             if isinstance(child.get("source"), str):
                 child_ids = step_ids(child["source"])
-            lines += tree_verdicts(child, child_ids, name)
+            inner += tree_verdicts(child, child_ids, name)
+        seen = {verdict_of(line) for line in inner}
+        own = output_verdicts(name, (node.get("result") or {}).get("output") or {})
+        lines += inner + [line for line in own if verdict_of(line) not in seen]
     return lines
 
 
@@ -141,19 +153,22 @@ def verdicts(state: dict) -> list[str]:
     """The verdict line of each step, nested workflows included.
 
     A nested workflow that fails records the output of its steps only in the
-    execution tree, so the tree is read too.
+    execution tree, so the tree is read too. The tree holds every pass of a
+    loop, in the order of the run; a step result whose verdict the tree
+    already holds is left out.
     """
     lines = []
     for name, result in state.get("step_results", {}).items():
         lines += output_verdicts(name, result.get("output") or {})
     sequence = (state.get("execution") or {}).get("sequence") or {}
-    if isinstance(sequence.get("source"), str):
-        nested = tree_verdicts(sequence, step_ids(sequence["source"]), "")
-        seen = {line.split(" -> ", 1)[1] for line in lines}
-        lines += [
-            line.lstrip(".") for line in nested if line.split(" -> ", 1)[1] not in seen
-        ]
-    return lines
+    if not isinstance(sequence.get("source"), str):
+        return lines
+    nested = [
+        line.lstrip(".")
+        for line in tree_verdicts(sequence, step_ids(sequence["source"]), "")
+    ]
+    seen = {verdict_of(line) for line in nested}
+    return nested + [line for line in lines if verdict_of(line) not in seen]
 
 
 def coverage(lines: list[str]) -> list[str]:
