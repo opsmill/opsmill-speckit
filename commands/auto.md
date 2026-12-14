@@ -98,7 +98,7 @@ It also prints one `coverage:` line for each quality gate that ran. A line that 
 - **`completed`**: the spec was accepted, every task is done, every new or modified test passed locally, and a review took place.
 - **`failed`, with a `BLOCKED:` line**: the working tree had uncommitted changes, the alignment check could not read the PRD that the request points to, the preparation reached one of its limits, or the implementation could not start. Nothing was implemented on a spec that is not ready.
 - **`failed`, with an `INCOMPLETE:` line**: the implementation ended with tasks left, a test without proof of a passing run, or no review. The reason is in `opsmill-implement-report.md`.
-- **`failed`, without one of these lines**: a phase could not complete. Quote the error, and name the step.
+- **`failed`, without one of these lines**: a phase could not complete. Name the step and quote the error. The result gives only an exit code for an agent phase, such as `Command exited with code 1`: read the end of the output file of the background command, above the `Status:` line, and quote the error that the phase printed there.
 
 Then give a brief summary, from that result and from the files of the feature directory recorded in `.specify/feature.json` (`alignment-check.md`, the critique report, `tasks.md`, `opsmill-implement-report.md`):
 

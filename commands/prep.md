@@ -86,7 +86,7 @@ It also prints one `coverage:` line for each quality gate that ran. A line that 
 
 - **`completed`**: the spec is ready to implement.
 - **`failed`, with a `BLOCKED:` line**: the workflow reached one of its limits, the working tree had uncommitted changes, or the alignment check could not read the PRD that the request points to. Quote that line.
-- **`failed`, without a `BLOCKED:` line**: a phase could not complete. Quote the error, and name the step.
+- **`failed`, without a `BLOCKED:` line**: a phase could not complete. Name the step and quote the error. The result gives only an exit code for an agent phase, such as `Command exited with code 1`: read the end of the output file of the background command, above the `Status:` line, and quote the error that the phase printed there.
 
 The last `CRITIQUE_VERDICT` line and the last `ALIGNMENT` line are the final verdicts.
 
