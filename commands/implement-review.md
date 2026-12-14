@@ -70,6 +70,7 @@ Append this section to `<spec-dir>/opsmill-implement-ledger.md`. The report phas
 
 Review mode: <plugin (pr-review-toolkit) | command (/code-review) | fallback (built-in reviewer, reduced depth) | none — NO REVIEW WAS PERFORMED>
 Why not a full review: <reason when the mode is fallback or none, else n/a>
+Simplification pass: <ran, N findings | skipped: the working tree was not clean | n/a in this mode>
 
 | Severity | File | Line | Summary | Fixed or deferred |
 |----------|------|------|---------|-------------------|
