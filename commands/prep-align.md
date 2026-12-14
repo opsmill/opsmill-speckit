@@ -50,7 +50,7 @@ Cosmetic, structural, or expansion-of-detail differences are **not** drift. The 
 
 Write `alignment-check.md` in the feature directory, replacing an earlier one, with:
 
-1. **Source** — the URL(s) or the inline request used as the source PRD.
+1. **Source** — the URL(s) or the inline request used as the source PRD. The workflow commits this file: write each URL without the credentials, tokens or signed query parameters that it may hold, for example `https://host/path?token=<removed>`.
 2. **Verdict** — one of `✅ ALIGNED`, `⚠️ MINOR DRIFT`, `🛑 SIGNIFICANT DRIFT`, `🛑 UNREACHABLE`, or `⚠️ SKIPPED` with its reason.
 3. **Findings** — a table of `Severity | Category (missing / added / changed / dropped / contradicted) | PRD reference | Spec reference | Description`.
 
