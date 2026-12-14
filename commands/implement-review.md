@@ -40,7 +40,7 @@ Once all five have returned, run `code-simplifier` alone, with the same context 
 - `git status --porcelain` does not list the workflow's run folder, `.specify/workflows/runs/`: the workflow stops before the first phase when the repo's `.gitignore` does not ignore it. Never delete that folder: it holds the state of the current run.
 - Before it runs, check that the working tree is clean (that `git status --porcelain` prints nothing). If it is not, skip `code-simplifier` and record that.
 - After it ends, turn every change it made into a `low` finding: read them with `git diff` and `git status --porcelain`, one finding per simplification, with the file and line.
-- Then discard its changes: `git restore .` for edited files, and delete the files it created (listed as `??` by `git status --porcelain`). The working tree must be clean again before you handle the findings.
+- Then discard its changes, staged or not: `git restore --staged --worktree .`, then `git clean -fd` for the files and folders it created. `git clean` without `-x` leaves the ignored run folder alone, and the tree was clean before it ran, so it removes only what `code-simplifier` created. `git status --porcelain` must print nothing again before you handle the findings.
 
 **`REVIEW_MODE: command`.** Run the `code-review` skill at the `medium` effort level on the change set, given as a Git revision range: `/code-review medium <base>..HEAD`. Always name the level: without one, the skill reuses the level that was typed last on this machine, which can be its costliest one. The command reviews in the background: wait for its findings before you go on, and collect them in the same shape as above.
 
