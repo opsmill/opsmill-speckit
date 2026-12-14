@@ -150,6 +150,7 @@ You **MUST** consider the user input before proceeding (if not empty).
    2. For each phase `P`, scan its task bodies for `T<NNN>` mentions whose owning phase is **not** `P` itself. For each such mention, emit a directed edge `(phase_of_mentioned_tid) -> P` (the phase that owns the cited task blocks `P`).
    3. Deduplicate edges, then apply a transitive reduction so only direct edges remain. If the graph has `A -> B`, `B -> C`, and `A -> C`, drop `A -> C`.
    4. For each surviving edge `(blocker_phase) -> (blocked_phase)`, call `mcp__claude_ai_Atlassian__createIssueLink` with:
+      - `cloudId` from step 3
       - `type` = `"Blocks"`
       - `inwardIssue` = the blocker phase's Jira key (from the `phase_number -> issueKey` map)
       - `outwardIssue` = the blocked phase's Jira key
