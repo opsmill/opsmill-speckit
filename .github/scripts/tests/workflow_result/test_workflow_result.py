@@ -41,6 +41,14 @@ class TestStopReason:
         assert "BLOCKED: the specify phase wrote no spec.md" in output.splitlines()
         assert "Traceback" not in output
 
+    def test_keeps_a_quote_from_the_input(self, tmp_path):
+        stderr = "BLOCKED: x'; touch PWNED; echo '/spec.md is missing\n"
+        state = {
+            "status": "failed",
+            "step_results": {"preflight": {"output": {"stderr": stderr}}},
+        }
+        assert stderr.strip() in run(tmp_path, state).splitlines()
+
 
 class TestLog:
     def test_reports_the_lines_it_cannot_read(self, tmp_path):
