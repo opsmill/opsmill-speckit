@@ -4,7 +4,7 @@ preset:
   id: "taskstoissues-jira"
   name: "Tasks-to-Issues (Jira)"
   version: "1.5.1"
-  description: "Override speckit.taskstoissues to fan tasks.md out into Jira issues under a single Epic (one issue per phase) via the Atlassian MCP."
+  description: "Override speckit.taskstoissues to sync tasks.md with Jira issues under a single Epic (one issue per phase, updated in place when it exists) via the Atlassian MCP."
   author: "opsmill"
   repository: "https://github.com/opsmill/opsmill-speckit"
   license: "Apache-2.0"
@@ -17,7 +17,7 @@ provides:
     - type: "command"
       name: "speckit.taskstoissues"
       file: "commands/speckit.taskstoissues.md"
-      description: "Convert tasks.md into Jira issues under a single Epic via the Atlassian MCP."
+      description: "Sync tasks.md with Jira issues under a single Epic via the Atlassian MCP."
       replaces: "speckit.taskstoissues"
 
 tags:
