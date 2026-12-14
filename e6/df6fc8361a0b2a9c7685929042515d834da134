@@ -1,0 +1,27 @@
+commands/prep.md
+  s_768c87ba8b21e9::t_810b3129746ddb 98
+workflows/opsmill-prep/workflow.yml
+  s_768c87ba8b21e9::t_af0b54429d3aea 160-162,167
+commands/auto.md
+  s_768c87ba8b21e9::t_bfd69c7648b179 49
+commands/implement.md
+  s_768c87ba8b21e9::t_4a9a1c9494727e 66
+presets/taskstoissues-jira/commands/speckit.taskstoissues.md
+  s_768c87ba8b21e9::t_69dc94a073f4b6 112
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e6df6fc8361a0b2a9c7685929042515d834da134",
+  "prompts": {},
+  "sessions": {
+    "s_768c87ba8b21e9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "43b4b1f8-0665-474a-8bac-570ce4b8f6b2",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Pol Michel <polmichel29@gmail.com>"
+    }
+  }
+}
