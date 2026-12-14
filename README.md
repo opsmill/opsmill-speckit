@@ -13,7 +13,9 @@ OpsMill house [spec-kit](https://github.com/github/spec-kit) repo. It holds:
      implementation.
    - `/speckit.opsmill.implement` — start the `opsmill-implement` workflow,
      which implements an existing `tasks.md` chunk by chunk, reviews the
-     result and writes a final report, then report its result.
+     result and writes a final report, then report its result. A `tasks.md`
+     split into pull request phases is implemented one phase per stacked
+     branch (see [Stacked delivery](#stacked-delivery)).
    - `/speckit.opsmill.extract` — extract durable knowledge, guidelines, and
      ADRs from completed spec directories into `dev/knowledge/`,
      `dev/guidelines/`, `dev/adr/`.
@@ -36,9 +38,10 @@ OpsMill house [spec-kit](https://github.com/github/spec-kit) repo. It holds:
 2. **Presets** — drop-in overrides for spec-kit commands (native or
    extension-provided). Four ship:
    - [`taskstoissues-jira`](presets/taskstoissues-jira/README.md) — overrides
-     `/speckit.taskstoissues` with a Jira-flavored implementation that fans
-     `tasks.md` out into Jira issues under a single Epic (one issue per
-     `## Phase N:` block) via the Atlassian MCP.
+     `/speckit.taskstoissues` with a Jira-flavored implementation that syncs
+     `tasks.md` with Jira issues under a single Epic (one issue per
+     `## Phase N:` block, updated in place when it exists) via the Atlassian
+     MCP.
    - [`reconcile-opsmill`](presets/reconcile-opsmill/README.md) — overrides
      `/speckit.reconcile.run` from the
      [stn1slv/spec-kit-reconcile](https://github.com/stn1slv/spec-kit-reconcile)
@@ -80,6 +83,9 @@ lists the version of every bundle and component in each release.
   manifests; without it, `/speckit.plan` cannot prepare `plan.md`. In a repo
   whose Python environment provides PyYAML, the extension's
   [agent hooks](#agent-hooks-for-pyyaml) point spec-kit at that environment.
+- The `gh stack` extension of GitHub CLI, for a `tasks.md` split into pull
+  request phases (see [Stacked delivery](#stacked-delivery)):
+  `gh extension install github/gh-stack`.
 
 Recommended: the `pr-review-toolkit` Claude Code plugin, which gives
 `implement` its full review pass (see [Review plugin](#review-plugin)).
@@ -255,7 +261,11 @@ previous Spec Kit CLI.
   and one report.
   - It stops before the first chunk when `spec.md`, `plan.md` or `tasks.md` is
     missing, or when the working tree has uncommitted changes.
-  - The chunk step is repeated while `tasks.md` has unticked tasks and the
+  - When `tasks.md` has pull request phases, it runs one pass per phase, each
+    on its own branch: its chunks, one review of its diff, and one report. Its
+    `phase` input limits the run to one phase. See
+    [Stacked delivery](#stacked-delivery).
+  - The chunk step is repeated while the phase has unticked tasks and the
     last chunk ticked at least one, with twenty chunks at most.
   - The run ends with an error unless the report ends with `STATUS: DONE`.
 - `opsmill-auto` runs `opsmill-prep`, then `opsmill-implement` on the new spec
@@ -311,6 +321,126 @@ verdicts of the critique and of the alignment check. `specify workflow status <r
 
 The repo's `.gitignore` must ignore that folder (see
 [Install](#3-ignore-the-run-state-of-the-workflows)).
+
+## Stacked delivery
+
+`opsmill-prep` writes `tasks.md` as one phase per pull request.
+`opsmill-implement` then puts each phase on its own branch with
+[`gh stack`](https://gh.io/stacks), so that a feature reaches review as a
+stack of small pull requests.
+
+### Pull request phases in `tasks.md`
+
+```markdown
+## Phase 1: PR A — Fingerprint storage
+
+**Base:** `develop`
+**Estimate:** 350 changed lines
+
+Add the record model, the queries and the repository, with their tests.
+
+- [ ] T001 Write the repository tests
+- [ ] T002 Add the repository
+
+## Phase 2: PR B — Branch cleanup
+
+**Base:** A
+**Estimate:** 120 changed lines
+
+Remove the records of a deleted branch.
+
+- [ ] T003 ...
+```
+
+- `**Base:**` is the trunk branch, for a pull request that starts from the
+  trunk, or the letter of the pull request that it stacks on.
+- A pull request stays under about 400 changed lines, tests included. A larger
+  one is split into stacked pull requests along cohesive seams.
+- A pull request that depends on no other starts from the trunk, isolated. The
+  others form a stack, in dependency order.
+- Only the pull requests whose change a user can notice have a changelog task.
+- No pull request leaves the product broken before a later one lands. For
+  example, data is copied to its new place before a later pull request deletes
+  its old source.
+- An optional `**Jira:**` line holds the key of the Jira issue of the pull
+  request, for the tracking page. An optional `**Branch:**` line names an
+  existing branch.
+
+Example: the
+[`tasks.md` of IFC-2167](https://github.com/opsmill/infrahub/blob/docs/ifc-2167-fingerprint-delivery/dev/specs/ifc-2167-placeholder-automations/tasks.md)
+in opsmill/infrahub ([#12015](https://github.com/opsmill/infrahub/pull/12015)):
+six stacked pull requests, A to F, and one isolated pull request, G.
+
+A `tasks.md` without pull request phases is implemented as before, on the
+current branch.
+
+### Branches
+
+`opsmill-implement` needs the `gh stack` extension of GitHub CLI, and stops
+with a `BLOCKED:` line without it:
+
+```bash
+gh extension install github/gh-stack
+```
+
+Before the first chunk of a phase, it puts the work on the branch of that
+phase:
+
+| Phase | Command |
+|---|---|
+| First pull request of a stack, or an isolated one | `gh stack init --base <feature branch> <branch>` |
+| Next pull request of a stack | `gh stack add <branch>`, from the branch of its base |
+
+- The feature branch holds the spec documents. It is the trunk of every stack
+  of the feature, so each branch has `tasks.md`.
+- The branch is named `<prefix>-<letter>-<slug of the title>`. The prefix is
+  the ticket key or the number that starts the name of the spec directory, for
+  example `ifc-2167-a-fingerprint-storage`.
+- Each phase gets its own chunks, one review of its diff and its own report.
+  The report lists the pull requests in stack order, with their branch, base,
+  changed lines, estimate and changelog task.
+- A run without a `phase` implements the phases that have open tasks, one
+  after the other. It stops after a phase whose report is not `DONE`.
+
+To implement and review one pull request at a time:
+
+```bash
+specify workflow run opsmill-implement -i spec_dir=specs/008-foo -i phase=A
+```
+
+In Claude Code: `/speckit.opsmill.implement specs/008-foo PR A`.
+
+The run never pushes. Publish the stack yourself:
+
+```bash
+gh stack submit          # or: gh stack submit --auto, to open drafts
+gh stack sync            # after a base branch changes
+```
+
+### Tracking page
+
+```bash
+python3 .specify/extensions/opsmill/scripts/python/pr_stack.py page specs/008-foo
+```
+
+The command writes an HTML page under
+`.specify/workflows/runs/opsmill-view/` and prints its path. The page draws
+the trunk, the feature branch, and each pull request as a block on its base:
+letter, title, branch, Jira key, open and done tasks, changed lines against the
+estimate, and state (`to do`, `next`, `implemented`, `pushed`). It reads only
+`tasks.md`, git and `gh stack view --json`.
+
+`/speckit.opsmill.implement` and `/speckit.opsmill.auto` update the page while
+the run goes on. In Claude Code, they publish it as an Artifact, at the same
+URL after each phase. With another agent, they give the path of the file. The
+page never stops a run.
+
+### Jira
+
+`/speckit.taskstoissues` from `taskstoissues-jira` keeps one issue per pull
+request: `PR <letter> — <title>`, with the open tasks as a Jira task list. A
+second run updates these issues instead of creating new ones, and the
+`Blocks` links follow the stack.
 
 ## Commands
 
