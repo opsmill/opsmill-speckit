@@ -39,3 +39,5 @@ jobs:
         run: uvx --with "packaging>=24" --with "pyyaml>=6" pytest .github/scripts/tests/workflow_result
       - name: "Test the commit steps of the workflows"
         run: uvx --with "packaging>=24" --with "pyyaml>=6" pytest .github/scripts/tests/workflows
+      - name: "Test the pull request stack script"
+        run: uvx --with "packaging>=24" --with "pyyaml>=6" pytest .github/scripts/tests/pr_stack

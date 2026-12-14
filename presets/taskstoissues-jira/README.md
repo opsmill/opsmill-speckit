@@ -1,6 +1,10 @@
 # taskstoissues-jira
 
-A spec-kit preset that **overrides** the native `speckit.taskstoissues` command with a Jira-flavored implementation. One Jira issue is created per `## Phase N:` block in `tasks.md` that has at least one unchecked task (not per task line); a phase whose tasks are all checked gets no issue; inter-task `T<NNN>` mentions are resolved at phase granularity and emitted as `Blocks` issue links between phase issues (transitively reduced). All Atlassian traffic goes through the Atlassian MCP.
+A spec-kit preset that **overrides** the native `speckit.taskstoissues` command with a Jira-flavored implementation. It keeps one Jira issue per `## Phase N:` block in `tasks.md` that has at least one unchecked task (not per task line); a phase whose tasks are all checked gets no issue. All Atlassian traffic goes through the Atlassian MCP.
+
+- **Sync, not only create.** When the Epic already has child issues, the command matches them to phases, and updates their summary and description instead of creating duplicates. It creates only the missing issues. A phase matches the key given for it in the arguments (`A=IFC-2168 B=IFC-3757`), the key of its `**Jira:**` line, or, for a pull request phase, the child issue whose summary starts with `PR <letter>`.
+- **Pull request phases.** A phase with the heading `## Phase N: PR <letter> — <title>` gets the summary `PR <letter> — <title>`, and a description with its base, its estimate, its scope and its open tasks as a Jira task list.
+- **Links.** `Blocks` links follow the stack: each pull request blocks the one whose `**Base:**` line names it. Inter-task `T<NNN>` mentions are resolved at phase granularity and add links too. The links are transitively reduced, and a link that exists already is not created again.
 
 ## Install
 
@@ -40,7 +44,7 @@ The command parses the current branch name for `<default_project_key>-\d+` (case
 
 ## Failure mode
 
-The run stops at the first `createJiraIssue` / `createJiraIssueLink` error and prints the partial `phase_number → IssueKey` map. The command is **not** idempotent — delete the listed issues in Jira manually before retrying.
+The run stops at the first `createJiraIssue` / `editJiraIssue` / `createJiraIssueLink` error and prints the partial `phase_number → IssueKey` map. A re-run updates the issues of pull request phases and creates only the missing links. For other phases, pass the created keys as `<phase number>=<key>` in the arguments of the re-run, or delete them in Jira.
 
 ## Provenance
 

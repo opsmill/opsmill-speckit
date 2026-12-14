@@ -95,7 +95,7 @@ The last `CRITIQUE_VERDICT` line and the last `ALIGNMENT` line are the final ver
 Then give a brief summary, from the files of the feature directory recorded in `.specify/feature.json`:
 
 - Feature name and spec directory
-- Number of tasks in `tasks.md`
+- Number of tasks in `tasks.md`, and its pull request phases: for each, its letter, its title, its `**Base:**` line and its `**Estimate:**` line. `speckit.opsmill.implement` puts each phase on its own branch
 - The `coverage: critique` line of the result, and the findings that were addressed
 - The alignment verdict, its source, and the number of remediation passes
 - The number of plan and critique passes
