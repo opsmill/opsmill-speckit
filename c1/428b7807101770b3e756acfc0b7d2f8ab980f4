@@ -1,0 +1,27 @@
+CHANGELOG.md
+  s_4208166a9b6bb7::t_8363d3e21de293 16-111
+bundles/opsmill-jira/bundle.yml
+  s_4208166a9b6bb7::t_7727b4f730a75c 7,20,35
+bundles/opsmill-sdd/bundle.yml
+  s_4208166a9b6bb7::t_c822d3173a994c 6,21,50,53
+extension.yml
+  s_4208166a9b6bb7::t_7e8daf8bc6e8cb 6-7,37,47-49,61-64,84-85
+presets/taskstoissues-jira/preset.yml
+  s_4208166a9b6bb7::t_25cb992d67aa88 6
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c1428b7807101770b3e756acfc0b7d2f8ab980f4",
+  "prompts": {},
+  "sessions": {
+    "s_4208166a9b6bb7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8b7fa05b-056f-4c75-812c-ebf19cda3da8",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Pol Michel <polmichel29@gmail.com>"
+    }
+  }
+}
