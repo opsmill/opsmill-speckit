@@ -7,7 +7,7 @@ workflow:
   description: "Prepares a feature for implementation: specify, plan and critique, tasks, then an alignment check against the request. Each phase is one step, and the workflow sets when a phase is repeated and how often."
 
 requires:
-  speckit_version: ">=1.2.4"
+  speckit_version: ">=1.2.6"
   integrations:
     any:
       - "claude"
@@ -139,6 +139,15 @@ steps:
           - id: commit-critique
             type: shell
             run: "git add -A && (git diff --cached --quiet || git commit -q -m 'critique: review the spec and the plan')"
+          # Output without a verdict, for example empty, stops the run here
+          # instead of counting as an accepted design.
+          - id: check-critique
+            type: shell
+            env:
+              CRITIQUE: "{{ steps.critique.output.stdout }}"
+            run: >-
+              printf '%s\n' "$CRITIQUE" | grep -Eq 'CRITIQUE_VERDICT: (PROCEED|RETHINK)'
+              || { echo 'BLOCKED: the critique phase printed no CRITIQUE_VERDICT line. The output of that phase says why' >&2; exit 1; }
 
       # Tasks and the alignment check need a design that the critique accepts.
       - id: accepted
@@ -173,6 +182,15 @@ steps:
           - id: commit-align
             type: shell
             run: "git add -A && (git diff --cached --quiet || git commit -q -m 'alignment: check the spec against the request')"
+          # Output without a verdict, for example empty, stops the run here
+          # instead of counting as no drift.
+          - id: check-align
+            type: shell
+            env:
+              ALIGNMENT: "{{ steps.align.output.stdout }}"
+            run: >-
+              printf '%s\n' "$ALIGNMENT" | grep -Eq 'ALIGNMENT: (ALIGNED|MINOR_DRIFT|SIGNIFICANT_DRIFT|UNREACHABLE|SKIPPED)'
+              || { echo 'BLOCKED: the alignment phase printed no ALIGNMENT line. The output of that phase says why' >&2; exit 1; }
 
   # The run stops here, with an error, when the spec is not safe to implement.
   - id: design-rejected
