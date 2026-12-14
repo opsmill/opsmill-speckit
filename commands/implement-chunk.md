@@ -18,7 +18,11 @@ The user input above is the spec directory. It holds `spec.md`, `plan.md` and `t
 
 ### 1. Choose the chunk
 
-Read `tasks.md` end to end. The chunk is **the first phase heading that still has an unticked task** (`- [ ]`), limited to its unticked tasks.
+Read `tasks.md` end to end, then `<spec-dir>/opsmill-implement-ledger.md` when it exists. The chunk is **the first phase heading that still has an unticked task** (`- [ ]`), limited to its unticked tasks, leaving out the tasks that an earlier chunk of this run recorded as `❌ blocked`.
+
+- The chunks of this run are the `## Chunk:` sections after the last `## Review` section of the ledger, or all of them when it has none. A run that picks up an earlier one tries the blocked tasks of that run again.
+- Leave out also an unticked task that depends on a blocked one, and record it as `❌ blocked` with that reason.
+- When every unticked task is left out, write that as your whole output and stop: the workflow then ends the loop.
 
 - If that phase has more than about 10 unticked tasks, or touches more than about 15 files, take only a cohesive first part of it: one module, or one contract test. A later pass takes the rest.
 - Keep the order of `tasks.md`. Tasks without a `[P]` marker run in their original order. You may run `[P]` tasks of the chunk in parallel.
