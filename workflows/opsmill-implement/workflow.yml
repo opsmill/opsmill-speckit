@@ -36,9 +36,11 @@ steps:
   # records, so that its review covers the work of both runs.
   - id: base
     type: shell
+    env:
+      SPEC_DIR: "{{ inputs.spec_dir }}"
     run: >-
       b=$(sed -n 's/^Base commit: \([0-9a-f]\{7,40\}\)$/\1/p'
-      '{{ inputs.spec_dir }}/opsmill-implement-ledger.md' 2>/dev/null | head -n 1);
+      "$SPEC_DIR/opsmill-implement-ledger.md" 2>/dev/null | head -n 1);
       if [ -n "$b" ] && git merge-base --is-ancestor "$b" HEAD 2>/dev/null;
       then printf '%s' "$b"; else git rev-parse HEAD | tr -d '\n'; fi
 
@@ -46,8 +48,10 @@ steps:
   # when the working tree holds changes that would end up in the review.
   - id: preflight
     type: shell
+    env:
+      SPEC_DIR: "{{ inputs.spec_dir }}"
     run: >-
-      d='{{ inputs.spec_dir }}';
+      d=$SPEC_DIR;
       for f in spec.md plan.md tasks.md; do
       test -f "$d/$f" || { echo "BLOCKED: $d/$f is missing" >&2; exit 1; };
       done;
@@ -58,10 +62,13 @@ steps:
   # it only then. It starts with the base commit, which the next run reads.
   - id: ledger
     type: shell
+    env:
+      SPEC_DIR: "{{ inputs.spec_dir }}"
+      BASE: "{{ steps.base.output.stdout }}"
     run: >-
-      l='{{ inputs.spec_dir }}/opsmill-implement-ledger.md';
+      l="$SPEC_DIR/opsmill-implement-ledger.md";
       grep -q '^Base commit: ' "$l" 2>/dev/null
-      || printf '# Implementation ledger\n\nBase commit: %s\n' '{{ steps.base.output.stdout }}' > "$l"
+      || printf '# Implementation ledger\n\nBase commit: %s\n' "$BASE" > "$l"
 
   # One chunk of tasks.md per pass, each in its own agent process. The pass is
   # repeated while tasks.md has unticked tasks and the last chunk ticked at
@@ -73,7 +80,9 @@ steps:
     steps:
       - id: before
         type: shell
-        run: "{ grep -c '^[[:space:]]*- \\[ \\]' '{{ inputs.spec_dir }}/tasks.md' || true; } | tr -d '\\n'"
+        env:
+          SPEC_DIR: "{{ inputs.spec_dir }}"
+        run: "{ grep -c '^[[:space:]]*- \\[ \\]' \"$SPEC_DIR/tasks.md\" || true; } | tr -d '\\n'"
       - id: chunk
         command: speckit.opsmill.implement-chunk
         integration: "{{ inputs.integration }}"
@@ -84,7 +93,9 @@ steps:
         run: "git add -A && (git diff --cached --quiet || git commit -q -m 'implement: changes that the chunk left uncommitted')"
       - id: left
         type: shell
-        run: "{ grep -c '^[[:space:]]*- \\[ \\]' '{{ inputs.spec_dir }}/tasks.md' || true; } | tr -d '\\n'"
+        env:
+          SPEC_DIR: "{{ inputs.spec_dir }}"
+        run: "{ grep -c '^[[:space:]]*- \\[ \\]' \"$SPEC_DIR/tasks.md\" || true; } | tr -d '\\n'"
 
   # One review of everything since the base commit. The review fixes its
   # high-severity findings.
