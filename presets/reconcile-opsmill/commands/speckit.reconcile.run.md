@@ -1,5 +1,6 @@
 ---
 description: "Reconcile implementation drift by updating the feature's own spec, plan, and tasks"
+argument-hint: "specs/###-feature-name [--spec-only|--plan-only|--tasks-only] <gap report>"
 scripts:
   sh: ../../scripts/bash/check-prerequisites.sh --json --paths-only --include-tasks
   ps: ../../scripts/powershell/check-prerequisites.ps1 -Json -PathsOnly -IncludeTasks
@@ -15,18 +16,25 @@ $ARGUMENTS
 
 ### Input Parsing
 
-The input `$ARGUMENTS` is a **Gap Report** — a natural language description of what is missing or changed in the implementation versus the documentation.
+`$ARGUMENTS` names the feature, then optional scope flags, then a **Gap Report**: a natural language description of what is missing or changed in the implementation versus the documentation. One feature per run.
 
 **Examples:**
-- "Backend + tests for Invoice Settings exist; React screen scaffolded. Users can't navigate to it. Need sidebar link + route."
-- "The /api/v1/settings endpoint now requires an 'org_id' header not in the original plan."
+- `specs/007-invoice-settings Backend + tests for Invoice Settings exist; React screen scaffolded. Users can't navigate to it. Need sidebar link + route.`
+- `specs/007-invoice-settings --plan-only The /api/v1/settings endpoint now requires an 'org_id' header not in the original plan.`
 
-If `$ARGUMENTS` contains any of these flags, respect them (optional):
-- `--spec-only` — update only `spec.md`
-- `--plan-only` — update only `plan.md`
-- `--tasks-only` — update only `tasks.md`
+Parse the tokens in this order:
 
-If `$ARGUMENTS` is empty, output `ERROR: No gap report provided. Usage: /speckit.reconcile.run [gap report text]` and stop.
+1. **First token: the feature directory, required.** It must resolve to exactly one existing directory under `REPO_ROOT` (Step 0.1). A unique numeric prefix such as `specs/007` expands to the matching directory.
+2. **Then: scope flags, optional.** Recognise them only in the tokens that directly follow the feature directory, up to the first token that is not one of these flags. Several flags combine: `--spec-only --tasks-only` updates both files.
+   - `--spec-only` — update only `spec.md`
+   - `--plan-only` — update only `plan.md`
+   - `--tasks-only` — update only `tasks.md`
+3. **Then: the gap report.** From the first token that is not a scope flag onward, everything is gap report, taken verbatim. A `--spec-only` written inside the report is report text and does not scope the run.
+
+Stop before Step 0, without writing any file, when:
+- `$ARGUMENTS` is empty or its first token starts with `--`: output `ERROR: No feature directory provided. Usage: __SPECKIT_COMMAND_RECONCILE_RUN__ specs/###-feature-name [--spec-only|--plan-only|--tasks-only] <gap report>`.
+- a token in the flag position starts with `--` but is not one of the three flags: output `ERROR: Unrecognized flag '[token]'. Supported: --spec-only, --plan-only, --tasks-only.`
+- nothing remains after the feature directory and the flags: output `ERROR: No gap report provided. Usage: __SPECKIT_COMMAND_RECONCILE_RUN__ specs/###-feature-name [--spec-only|--plan-only|--tasks-only] <gap report>`.
 
 ---
 
@@ -34,10 +42,12 @@ If `$ARGUMENTS` is empty, output `ERROR: No gap report provided. Usage: /speckit
 
 ### 0.1 Resolve Paths
 
-Run `{SCRIPT}` to identify the active feature directory and its artifacts. This script is mandatory for path discovery. If the script is missing, stop and inform the user.
+Run `{SCRIPT}` and take `REPO_ROOT` from its output. If the script is missing, stop and inform the user. If it runs but exits non-zero (for example when no feature is active), take `REPO_ROOT` from the nearest ancestor of the current directory that contains `.specify/`.
+
+Resolve the feature directory from the first token of `$ARGUMENTS`, under `REPO_ROOT`. If it matches no directory, names a file, or matches several directories, output `ERROR: '[token]' does not resolve to exactly one feature directory` (list the matches when there are several) and stop without writing any file. Ignore the feature directory that `{SCRIPT}` reports: it is the feature last worked on, not necessarily the one that drifted. When the two differ, name both in the Sync Impact Report.
 
 Derive absolute paths for:
-- `FEATURE_DIR` (e.g., `specs/###-feature-name/`)
+- `FEATURE_DIR` (the resolved feature directory)
 - `FEATURE_SPEC` (`FEATURE_DIR/spec.md`)
 - `IMPL_PLAN` (`FEATURE_DIR/plan.md`)
 - `TASKS_FILE` (`FEATURE_DIR/tasks.md`)
@@ -123,7 +133,7 @@ Before making any edits, produce a brief impact map:
 
 **Constraint**: Operate strictly in place. Do not create branches, switch branches, or run feature-creation scripts. All edits target existing files in `FEATURE_DIR`.
 
-**Scope**: If a scope flag was parsed from `$ARGUMENTS`, restrict edits to that artifact and skip the others — `--spec-only` runs only 4.1, `--plan-only` only 4.2, `--tasks-only` only 4.3. Omit the skipped artifacts from the Impact Map (Step 3) and the Sync Impact Report (Step 5). With no flag, run all three subsections.
+**Scope**: If scope flags were parsed from `$ARGUMENTS`, restrict edits to the selected artifacts and skip the others — `--spec-only` selects 4.1, `--plan-only` 4.2, `--tasks-only` 4.3. Omit the skipped artifacts from the Impact Map (Step 3) and the Sync Impact Report (Step 5). With no flag, run all three subsections.
 
 ### 4.1 Update Specification (`spec.md`)
 - **Acceptance Criteria**: Amend existing criteria or add new ones to reflect the shipped reality.
