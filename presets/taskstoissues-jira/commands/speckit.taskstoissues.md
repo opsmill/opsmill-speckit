@@ -155,6 +155,9 @@ You **MUST** consider the user input before proceeding (if not empty).
       - `inwardIssue` = the blocker phase's Jira key (from the `phase_number -> issueKey` map)
       - `outwardIssue` = the blocked phase's Jira key
 
+   > [!CAUTION]
+   > If any `createIssueLink` call fails, **stop immediately**: create no further links and do not print the summary of step 10. Print the full `phase_number -> issueKey` map, the links already created, and instruct: `> Partial run — delete the issues listed above manually in Jira before re-running. This skill is not idempotent in v1.` Do not retry, do not roll back automatically.
+
    Phase headers and `[P]` markers remain sequencing hints only — they are **not** first-class dependencies and must not produce link edges. The link source is exclusively `T<NNN>` mentions.
 
 10. **Summary output**: Print a markdown table mapping `Phase` → `IssueKey` → `Summary`. Do not edit `tasks.md` automatically; the user can paste the mapping back if they want.
