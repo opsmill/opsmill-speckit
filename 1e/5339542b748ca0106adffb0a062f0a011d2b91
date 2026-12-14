@@ -1,0 +1,39 @@
+CHANGELOG.md
+  s_1f6dfe11dae3e2::t_216ee70416c053 16-195
+bundles/opsmill-jira/bundle.yml
+  s_1f6dfe11dae3e2::t_cacb7b3378ee05 7,20,30,35
+bundles/opsmill-sdd/bundle.yml
+  s_1f6dfe11dae3e2::t_4f00ce050c3e97 6,21,36,42,50,53,56
+extension.yml
+  s_1f6dfe11dae3e2::t_dd50e0ac17a2f7 6
+presets/critique-opsmill/preset.yml
+  s_1f6dfe11dae3e2::t_c7670b47998247 6
+presets/jira-branch/preset.yml
+  s_1f6dfe11dae3e2::t_cdc8bb1c22a20d 6
+presets/reconcile-opsmill/preset.yml
+  s_1f6dfe11dae3e2::t_423045c767123b 6
+presets/taskstoissues-jira/preset.yml
+  s_1f6dfe11dae3e2::t_1e89ed6fc0a542 6
+workflows/opsmill-auto/workflow.yml
+  s_1f6dfe11dae3e2::t_c5bb7a657952c7 5
+workflows/opsmill-implement/workflow.yml
+  s_1f6dfe11dae3e2::t_2a5545970d6cc3 5
+workflows/opsmill-prep/workflow.yml
+  s_1f6dfe11dae3e2::t_d5dbf87eff81c3 5
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "1e5339542b748ca0106adffb0a062f0a011d2b91",
+  "prompts": {},
+  "sessions": {
+    "s_1f6dfe11dae3e2": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "01838f4f-e770-4418-b399-a6f4888cdbe4",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Pol Michel <polmichel29@gmail.com>"
+    }
+  }
+}
