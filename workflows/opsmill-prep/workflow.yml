@@ -83,7 +83,7 @@ steps:
         type: shell
         run: >-
           d=$(python3 -c "import json, os; print(os.path.relpath(os.path.realpath(json.load(open('.specify/feature.json'))['feature_directory'])), end='')" 2>/dev/null);
-          [ -n "$d" ] && [ -f "$d/spec.md" ] && ! git diff --quiet '{{ steps.before_spec.output.stdout }}' HEAD -- "$d/spec.md"
+          [ -n "$d" ] && [ -f "$d/spec.md" ] && git cat-file -e '{{ steps.before_spec.output.stdout }}' 2>/dev/null && ! git diff --quiet '{{ steps.before_spec.output.stdout }}' HEAD -- "$d/spec.md"
           || { echo 'BLOCKED: the specify phase wrote no spec.md in this run. The output of that phase says why, often a tool that Claude Code refused' >&2; exit 1; }
 
       # Plan, then critique. Repeated while the critique verdict is RETHINK,
@@ -129,7 +129,7 @@ steps:
             type: shell
             run: >-
               d=$(python3 -c "import json, os; print(os.path.relpath(os.path.realpath(json.load(open('.specify/feature.json'))['feature_directory'])), end='')" 2>/dev/null);
-              [ -n "$d" ] && [ -f "$d/plan.md" ] && ! git diff --quiet '{{ steps.before_plan.output.stdout }}' HEAD -- "$d/plan.md"
+              [ -n "$d" ] && [ -f "$d/plan.md" ] && git cat-file -e '{{ steps.before_plan.output.stdout }}' 2>/dev/null && ! git diff --quiet '{{ steps.before_plan.output.stdout }}' HEAD -- "$d/plan.md"
               || { echo 'BLOCKED: the plan phase wrote no plan.md in this run. The output of that phase says why, often a tool that Claude Code refused' >&2; exit 1; }
           - id: critique
             command: speckit.opsmill.prep-critique
@@ -170,7 +170,7 @@ steps:
             type: shell
             run: >-
               d=$(python3 -c "import json, os; print(os.path.relpath(os.path.realpath(json.load(open('.specify/feature.json'))['feature_directory'])), end='')" 2>/dev/null);
-              [ -n "$d" ] && [ -f "$d/tasks.md" ] && ! git diff --quiet '{{ steps.before_tasks.output.stdout }}' HEAD -- "$d/tasks.md"
+              [ -n "$d" ] && [ -f "$d/tasks.md" ] && git cat-file -e '{{ steps.before_tasks.output.stdout }}' 2>/dev/null && ! git diff --quiet '{{ steps.before_tasks.output.stdout }}' HEAD -- "$d/tasks.md"
               || { echo 'BLOCKED: the tasks phase wrote no tasks.md in this run. The output of that phase says why, often a tool that Claude Code refused' >&2; exit 1; }
           - id: align
             command: speckit.opsmill.prep-align
