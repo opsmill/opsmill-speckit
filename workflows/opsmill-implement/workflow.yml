@@ -11,6 +11,7 @@ requires:
   integrations:
     any:
       - "claude"
+      - "codex"
 
 inputs:
   spec_dir:
