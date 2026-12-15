@@ -162,10 +162,11 @@ Amend only the sections an approved item reaches, using the section names of the
   If a revision note with the same `[Sync: SYNC_SLUG]` already exists, update that note (date, reason, approved items, touched entries) instead of adding another.
 
 ### 4.2 Update Plan (`plan.md`)
-- **Routing & Navigation**: Add any missing routes, endpoints, or UI wiring details.
-- **Integration Contracts**: Update API schemas, request/response headers, or payloads.
-- **Testing Strategy**: Ensure the strategy covers the newly identified gaps.
-- **Revision Note**: Append a revision note (same format as spec.md) if plan sections were modified.
+Amend only the sections an approved item reaches, using the section names of the Spec Kit plan template. Do not add a section that the template does not have:
+- **Technical Context**: Amend the dependencies, storage, testing tools, or constraints that the drift changed.
+- **Project Structure**: Add the files and directories that the shipped code added, such as a route, a component or a test file, under the existing source tree.
+- **Contracts and data model**: When the plan points to `contracts/` or `data-model.md`, amend the API schemas, headers, payloads, or entities there, and keep the plan's pointer to them.
+- **Revision Note**: Add a revision note (same format as spec.md) under the `## Revisions` heading of `plan.md` if plan sections were modified.
 
 ### 4.3 Update Tasks (`tasks.md`)
 This is the most critical step. Create remediation tasks to close the drift.
