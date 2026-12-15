@@ -83,7 +83,7 @@ It also prints one `coverage:` line for each quality gate that ran. A line that 
 - **`failed`, with a `BLOCKED:` line**: the run stopped before the first chunk. The spec directory lacks `spec.md`, `plan.md` or `tasks.md`, or the working tree has uncommitted changes. Tell the user what to do, for example to commit or remove the changes, then to run this command again.
 - **`failed`, without one of these lines**: a phase could not complete. Name the step and quote the error. The result gives only an exit code for an agent phase, such as `Command exited with code 1`: read the end of the output file of the background command, above the `Status:` line, and quote the error that the phase printed there.
 
-Then print a summary of 4 to 6 lines from `<spec-dir>/opsmill-implement-report.md`: its header, the outcome counts, the `coverage: review` line of the result, and the first suggested next step. A run that stopped before the report phase has no report: summarize the result alone, with the step that failed and its error.
+Then print a summary of 4 to 6 lines from `<spec-dir>/opsmill-implement-report.md`: the `coverage: review` line of the result first when it does not say `full`, then the header of the report, the outcome counts, the `coverage: review` line when it says `full`, and the first suggested next step. A run that stopped before the report phase has no report: summarize the result alone, with the step that failed and its error.
 
 **Machine-readable status line (REQUIRED).** The **final line** of your output MUST be exactly:
 
