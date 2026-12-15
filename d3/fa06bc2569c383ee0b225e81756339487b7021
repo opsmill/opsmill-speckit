@@ -1,0 +1,21 @@
+.github/scripts/tests/workflows/test_ledger.py
+  s_1f6dfe11dae3e2::t_17020a79ee80da 45-48,50,54,58-62
+workflows/opsmill-implement/workflow.yml
+  s_1f6dfe11dae3e2::t_a12b667ba1044b 64-66,76-77
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d3fa06bc2569c383ee0b225e81756339487b7021",
+  "prompts": {},
+  "sessions": {
+    "s_1f6dfe11dae3e2": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "01838f4f-e770-4418-b399-a6f4888cdbe4",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Pol Michel <polmichel29@gmail.com>"
+    }
+  }
+}
