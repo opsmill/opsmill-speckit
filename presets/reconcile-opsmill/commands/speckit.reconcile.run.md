@@ -194,6 +194,9 @@ Output the final report:
 ```markdown
 # Sync Impact Report
 
+Feature reconciled: [the feature directory given as the first argument]
+Feature active before the run: [the feature directory that `.specify/feature.json` or the prerequisite script reported, or "same"]
+
 ## Changed Files
 | File (absolute path) | Change Summary |
 |----------------------|----------------|
@@ -202,10 +205,10 @@ Output the final report:
 | `/absolute/path/to/tasks.md` | Added [N] remediation tasks |
 
 ## New Remediation Tasks
-[List the new tasks added in the Step 4.3 line format, e.g.]
-- `T045` [P] [Sync: settings-sidebar-route] Add sidebar link in `src/components/Sidebar.tsx`
-- `T046` [Sync: settings-sidebar-route] Update router in `src/router/index.ts`
-- `T047` [Sync: settings-sidebar-route] Integration test: navigate to Settings in `tests/integration/navigation.test.ts`
+[List the new tasks exactly as written in `tasks.md`, in the Step 4.3 line format, e.g.]
+- [ ] T045 [P] [Sync: settings-sidebar-route] Add sidebar link in src/components/Sidebar.tsx
+- [ ] T046 [Sync: settings-sidebar-route] Update router in src/router/index.ts
+- [ ] T047 [Sync: settings-sidebar-route] Integration test: navigate to Settings in tests/integration/navigation.test.ts
 [T046 and T047 omit `[P]` — the router change and its integration test depend on the wiring above them.]
 
 ## Outstanding Decisions
@@ -231,4 +234,4 @@ For every run:
 For each artifact the scope flags select (all three when no flag is given):
 - `spec.md` and `plan.md` surgically updated where an approved item reaches them.
 - `tasks.md` updated with incremented `T###` IDs and exact file paths, and an integration test task for each approved wiring gap.
-- Revision note added to each artifact that was edited.
+- Revision note added to `spec.md` and `plan.md` when they were edited. In `tasks.md`, the `[Sync: SYNC_SLUG]` tag of each task is the record of the run.
