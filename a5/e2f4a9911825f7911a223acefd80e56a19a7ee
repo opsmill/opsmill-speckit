@@ -1,0 +1,19 @@
+presets/taskstoissues-jira/commands/speckit.taskstoissues.md
+  s_1f6dfe11dae3e2::t_66c2716d394c76 118,121
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a5e2f4a9911825f7911a223acefd80e56a19a7ee",
+  "prompts": {},
+  "sessions": {
+    "s_1f6dfe11dae3e2": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "01838f4f-e770-4418-b399-a6f4888cdbe4",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Pol Michel <polmichel29@gmail.com>"
+    }
+  }
+}
