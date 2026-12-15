@@ -1,22 +1,23 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-14T21:24:02Z",
+  "updated_at": "2026-12-15T14:03:01Z",
   "catalog_url": "https://raw.githubusercontent.com/opsmill/opsmill-speckit/main/catalog/workflow-catalog.json",
   "workflows": {
     "opsmill-auto": {
       "id": "opsmill-auto",
       "name": "OpsMill end to end",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "description": "Runs the opsmill-prep workflow, then the opsmill-implement workflow when prep reports that the spec is ready.",
       "author": "opsmill",
       "repository": "https://github.com/opsmill/opsmill-speckit",
-      "url": "https://github.com/opsmill/opsmill-speckit/releases/download/v1.5.2/opsmill-auto-1.0.1.zip",
-      "sha256": "122a90e7215595ac32938a9589fe306b3d67e0fb6f9b2c2d3930440ad943406a",
+      "url": "https://github.com/opsmill/opsmill-speckit/releases/download/v1.5.3/opsmill-auto-1.0.2.zip",
+      "sha256": "bfdc8941fd854883562481951f4993ef1285dc134c68b19680eeac2797028e26",
       "requires": {
         "speckit_version": ">=1.2.6",
         "integrations": {
           "any": [
-            "claude"
+            "claude",
+            "codex"
           ]
         }
       },
@@ -32,23 +33,36 @@
               ]
             }
           }
+        },
+        "1.0.1": {
+          "url": "https://github.com/opsmill/opsmill-speckit/releases/download/v1.5.2/opsmill-auto-1.0.1.zip",
+          "sha256": "122a90e7215595ac32938a9589fe306b3d67e0fb6f9b2c2d3930440ad943406a",
+          "requires": {
+            "speckit_version": ">=1.2.6",
+            "integrations": {
+              "any": [
+                "claude"
+              ]
+            }
+          }
         }
       }
     },
     "opsmill-implement": {
       "id": "opsmill-implement",
       "name": "OpsMill implementation",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "description": "Implements the tasks of a spec directory chunk by chunk, reviews the result, then writes a report. Each phase is one step, and the workflow sets when the chunk step is repeated and how often.",
       "author": "opsmill",
       "repository": "https://github.com/opsmill/opsmill-speckit",
-      "url": "https://github.com/opsmill/opsmill-speckit/releases/download/v1.5.2/opsmill-implement-1.0.2.zip",
-      "sha256": "a9ef9a793c015196c4ac6feba031e48f48decf47057715ef5a19b377644a9b66",
+      "url": "https://github.com/opsmill/opsmill-speckit/releases/download/v1.5.3/opsmill-implement-1.0.3.zip",
+      "sha256": "11d3c2e300e24014c0bc47b8bd4ab345caf2ddd25b04c4dd96e8d87b40db3e94",
       "requires": {
         "speckit_version": ">=1.2.6",
         "integrations": {
           "any": [
-            "claude"
+            "claude",
+            "codex"
           ]
         }
       },
@@ -76,23 +90,36 @@
               ]
             }
           }
+        },
+        "1.0.2": {
+          "url": "https://github.com/opsmill/opsmill-speckit/releases/download/v1.5.2/opsmill-implement-1.0.2.zip",
+          "sha256": "a9ef9a793c015196c4ac6feba031e48f48decf47057715ef5a19b377644a9b66",
+          "requires": {
+            "speckit_version": ">=1.2.6",
+            "integrations": {
+              "any": [
+                "claude"
+              ]
+            }
+          }
         }
       }
     },
     "opsmill-prep": {
       "id": "opsmill-prep",
       "name": "OpsMill preparation",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "description": "Prepares a feature for implementation: specify, plan and critique, tasks, then an alignment check against the request. Each phase is one step, and the workflow sets when a phase is repeated and how often.",
       "author": "opsmill",
       "repository": "https://github.com/opsmill/opsmill-speckit",
-      "url": "https://github.com/opsmill/opsmill-speckit/releases/download/v1.5.2/opsmill-prep-1.0.2.zip",
-      "sha256": "9c9e01218b2dcba1a6fa98c10b2dc3e9f49c17d87201e988f6b10de443d89871",
+      "url": "https://github.com/opsmill/opsmill-speckit/releases/download/v1.5.3/opsmill-prep-1.0.3.zip",
+      "sha256": "3245a4844da8fc295234a956a08036471e76e812227dfee95962e5df1c46faf5",
       "requires": {
         "speckit_version": ">=1.2.6",
         "integrations": {
           "any": [
-            "claude"
+            "claude",
+            "codex"
           ]
         }
       },
@@ -114,6 +141,18 @@
           "sha256": "892ccac64cd3251cffb95a9ba38c605793648cd0a19cb2b37214bf3659b745f2",
           "requires": {
             "speckit_version": ">=1.2.4",
+            "integrations": {
+              "any": [
+                "claude"
+              ]
+            }
+          }
+        },
+        "1.0.2": {
+          "url": "https://github.com/opsmill/opsmill-speckit/releases/download/v1.5.2/opsmill-prep-1.0.2.zip",
+          "sha256": "9c9e01218b2dcba1a6fa98c10b2dc3e9f49c17d87201e988f6b10de443d89871",
+          "requires": {
+            "speckit_version": ">=1.2.6",
             "integrations": {
               "any": [
                 "claude"

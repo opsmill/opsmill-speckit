@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-14T22:10:41Z",
+  "updated_at": "2026-12-15T14:03:01Z",
   "catalog_url": "https://raw.githubusercontent.com/opsmill/opsmill-speckit/main/catalog/extension-catalog.json",
   "extensions": {
     "checkpoint": {
@@ -51,13 +51,13 @@
     "opsmill": {
       "id": "opsmill",
       "name": "OpsMill Speckit Workflow",
-      "version": "1.5.2",
+      "version": "1.5.3",
       "description": "OpsMill house spec-kit commands: autonomous end-to-end workflow (auto/prep/implement), knowledge extraction, session retrospective, session summary, and QA checklist.",
       "author": "opsmill",
       "repository": "https://github.com/opsmill/opsmill-speckit",
       "license": "Apache-2.0",
-      "download_url": "https://github.com/opsmill/opsmill-speckit/releases/download/v1.5.2/opsmill-1.5.2.zip",
-      "sha256": "62b94645618cfaaa9fd5da797c84de7389cd2c528136e52a51c5aca5a3912ac4",
+      "download_url": "https://github.com/opsmill/opsmill-speckit/releases/download/v1.5.3/opsmill-1.5.3.zip",
+      "sha256": "f620428328df0e5742b6c1f0936a396c7c1a738df55762b4c777bd244d80ce76",
       "requires": {
         "speckit_version": ">=1.2.6"
       },
@@ -94,6 +94,17 @@
           "sha256": "36577f4bd38c53461716b211de11d169d15198e2af6faae456286656bb292ff6",
           "requires": {
             "speckit_version": ">=1.2.4"
+          },
+          "provides": {
+            "commands": 13,
+            "hooks": 1
+          }
+        },
+        "1.5.2": {
+          "download_url": "https://github.com/opsmill/opsmill-speckit/releases/download/v1.5.2/opsmill-1.5.2.zip",
+          "sha256": "62b94645618cfaaa9fd5da797c84de7389cd2c528136e52a51c5aca5a3912ac4",
+          "requires": {
+            "speckit_version": ">=1.2.6"
           },
           "provides": {
             "commands": 13,
