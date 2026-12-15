@@ -159,3 +159,14 @@ class TestReviewCoverage:
             json.dumps({"enabledPlugins": {plugin: False}}),
         )
         assert "/plugin install pr-review-toolkit" in self.coverage(tmp_path)
+
+    def test_names_the_agent_instead_of_the_plugin_when_it_is_not_claude(
+        self, tmp_path
+    ):
+        write(
+            tmp_path / ".specify/integration.json",
+            json.dumps({"integration": "codex", "default_integration": "codex"}),
+        )
+        line = self.coverage(tmp_path)
+        assert "with codex, the review runs in this mode" in line
+        assert "/plugin install" not in line

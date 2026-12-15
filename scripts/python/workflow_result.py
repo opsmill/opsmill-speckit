@@ -78,6 +78,17 @@ def plugin_enabled(prefix: str) -> bool:
     return False
 
 
+def integration() -> str:
+    """The agent that runs the phases, from the Spec Kit config of the project."""
+    try:
+        config = json.loads(Path(".specify/integration.json").read_text())
+    except (OSError, ValueError):
+        return "claude"
+    return str(
+        config.get("default_integration") or config.get("integration") or "claude"
+    )
+
+
 def installed(gate: str) -> bool:
     """Whether the extension or plugin of a quality gate is installed."""
     if gate == "review":
@@ -221,7 +232,9 @@ def coverage(lines: list[str]) -> list[str]:
             report.append(f"coverage: {gate} full ({mode})")
         else:
             reduced = REDUCED.get(mode, f"REDUCED ({mode})").format(gate=gate)
-            if installed(gate):
+            if gate == "review" and integration() != "claude":
+                remedy = f"the review plugin exists only for Claude Code; with {integration()}, the review runs in this mode"
+            elif installed(gate):
                 remedy = NOT_RUN.format(gate=gate, kind=KINDS[gate])
             report.append(f"coverage: {gate} {reduced}; {remedy}")
     return report
