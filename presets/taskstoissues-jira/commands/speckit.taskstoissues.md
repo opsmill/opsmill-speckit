@@ -18,7 +18,7 @@ The Atlassian calls below go through the Atlassian MCP server. Its tools are nam
 **Check for extension hooks (before tasks-to-issues conversion)**:
 - Check if `.specify/extensions.yml` exists in the project root.
 - If it exists, read it and look for entries under the `hooks.before_taskstoissues` key
-- If the YAML cannot be parsed or is invalid, do not skip silently: tell the user that `.specify/extensions.yml` could not be read (include the parser error) and that no hooks were checked, including any mandatory (`optional: false`) hooks registered there, then continue normally
+- If the YAML cannot be parsed or is invalid, do not skip silently: tell the user that `.specify/extensions.yml` could not be read (include the parser error) and that no hooks were checked, including any mandatory (`optional: false`) hooks registered there, then stop before any Atlassian call
 - Filter out hooks where `enabled` is explicitly `false`. Treat hooks without an `enabled` field as enabled by default.
 - For each remaining hook, do **not** attempt to interpret or evaluate hook `condition` expressions:
   - If the hook has no `condition` field, or it is null/empty, treat the hook as executable
@@ -115,10 +115,10 @@ The Atlassian calls below go through the Atlassian MCP server. Its tools are nam
    - `projectKey` from `default_project_key`.
    - `issueType` from `default_issue_type`.
    - `assignee`: the accountId resolved in step 5, as a string.
-   - `labels`: `labels_default` (from `dev/jira.yml`) + `US<story>` if the phase has a `story` value.
+   - `labels`: `labels_default` (from `dev/jira.yml`) + `US<story>` if the phase has a `story` value + `P<N>` if its header carries a priority tag.
    - `summary` = `phase_title` from step 7, with spec-kit-internal taxonomy tags stripped:
      - `US<N>` tags — already captured as a `US<N>` label below.
-     - `P<N>` tags — already captured by the `Blocks` links in step 9.
+     - `P<N>` tags — already captured as a `P<N>` label above.
      - Bracketed `[…]` decorations carrying the same data (`[P]`, `[US<N>]`).
 
      **Keep** meaningful tier markers (`MVP`, `Beta`, `Alpha`, etc.) and the descriptive feature text. Drop surrounding parentheses if their only remaining content is itself dropped (e.g. `(P1 MVP)` → `MVP`, but `(Beta)` stays as `(Beta)`).
@@ -148,7 +148,7 @@ The Atlassian calls below go through the Atlassian MCP server. Its tools are nam
    > If any `createJiraIssue` call fails mid-run, **stop immediately**. Print the partial `phase_number -> issueKey` map and instruct: `> Partial run — delete the issues listed above manually in Jira before re-running. This skill is not idempotent in v1.` Do not retry, do not roll back automatically.
 
 9. **Create phase-level dependency links**: After every phase issue exists, derive the phase dependency graph from `T<NNN>` mentions inside each phase's task bodies:
-   1. Build a `tid -> phase_number` index from the parse in step 7 — every `T<NNN>` owned by a phase maps to that phase's `phase_number`.
+   1. Build a `tid -> phase_number` index from every task line of `tasks.md`, checked or not — every `T<NNN>` owned by a phase maps to that phase's `phase_number`. Leave out an edge whose phase has no issue.
    2. For each phase `P`, scan its task bodies for `T<NNN>` mentions whose owning phase is **not** `P` itself. For each such mention, emit a directed edge `(phase_of_mentioned_tid) -> P` (the phase that owns the cited task blocks `P`).
    3. Deduplicate edges, then apply a transitive reduction so only direct edges remain. If the graph has `A -> B`, `B -> C`, and `A -> C`, drop `A -> C`.
    4. For each surviving edge `(blocker_phase) -> (blocked_phase)`, create a link with the `createJiraIssueLink` operation, through `executeWrite`: `name` = `"createJiraIssueLink"`, `cloudId` from step 3 beside `name`, and `inputs`:

@@ -1,19 +1,19 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-14T21:24:02Z",
+  "updated_at": "2026-12-15T14:03:01Z",
   "catalog_url": "https://raw.githubusercontent.com/opsmill/opsmill-speckit/main/catalog/bundle-catalog.json",
   "bundles": {
     "opsmill-jira": {
       "id": "opsmill-jira",
       "name": "OpsMill spec-driven development with Jira",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "role": "developer",
       "description": "opsmill-sdd, with feature branches named after a Jira ticket and tasks turned into Jira issues.",
       "author": "opsmill",
       "repository": "https://github.com/opsmill/opsmill-speckit",
       "license": "Apache-2.0",
-      "download_url": "https://github.com/opsmill/opsmill-speckit/releases/download/v1.5.2/opsmill-jira-1.0.2.zip",
-      "sha256": "35c0bf344cf543615356187e2d8a9bc355e766c9a6f610941da5820d429d50f1",
+      "download_url": "https://github.com/opsmill/opsmill-speckit/releases/download/v1.5.3/opsmill-jira-1.0.3.zip",
+      "sha256": "5bb0930afcb3c7613a9b4743a24b8ba6688da702ebd8d7424778d64834a6d4ae",
       "requires": {
         "speckit_version": ">=1.2.6"
       },
@@ -52,20 +52,34 @@
             "steps": 0,
             "workflows": 0
           }
+        },
+        "1.0.2": {
+          "download_url": "https://github.com/opsmill/opsmill-speckit/releases/download/v1.5.2/opsmill-jira-1.0.2.zip",
+          "sha256": "35c0bf344cf543615356187e2d8a9bc355e766c9a6f610941da5820d429d50f1",
+          "requires": {
+            "speckit_version": ">=1.2.6"
+          },
+          "provides": {
+            "bundles": 1,
+            "extensions": 1,
+            "presets": 2,
+            "steps": 0,
+            "workflows": 0
+          }
         }
       }
     },
     "opsmill-sdd": {
       "id": "opsmill-sdd",
       "name": "OpsMill spec-driven development",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "role": "developer",
       "description": "The OpsMill workflow commands and Spec Kit workflows, with the critique, checkpoint and reconcile extensions they use.",
       "author": "opsmill",
       "repository": "https://github.com/opsmill/opsmill-speckit",
       "license": "Apache-2.0",
-      "download_url": "https://github.com/opsmill/opsmill-speckit/releases/download/v1.5.2/opsmill-sdd-1.0.2.zip",
-      "sha256": "5095c54f9c64170091381015e0e4a751d4a62795103efe70359ff820beeb0956",
+      "download_url": "https://github.com/opsmill/opsmill-speckit/releases/download/v1.5.3/opsmill-sdd-1.0.3.zip",
+      "sha256": "e2e8e1635dc751f40e340760daff1f5c48925c0b09e4d2f40d0b580d806c80d6",
       "requires": {
         "speckit_version": ">=1.2.6"
       },
@@ -96,6 +110,20 @@
           "sha256": "cc0d0704883e04f1e526cbf2fd2f2d174f57b9a9099e8f9935a53fe508ba081e",
           "requires": {
             "speckit_version": ">=1.2.4"
+          },
+          "provides": {
+            "bundles": 0,
+            "extensions": 4,
+            "presets": 2,
+            "steps": 0,
+            "workflows": 3
+          }
+        },
+        "1.0.2": {
+          "download_url": "https://github.com/opsmill/opsmill-speckit/releases/download/v1.5.2/opsmill-sdd-1.0.2.zip",
+          "sha256": "5095c54f9c64170091381015e0e4a751d4a62795103efe70359ff820beeb0956",
+          "requires": {
+            "speckit_version": ">=1.2.6"
           },
           "provides": {
             "bundles": 0,

@@ -55,7 +55,9 @@ class TestMissingVerdict:
         state = {
             "status": "failed",
             "step_results": {
-                "critique": {"output": {"stdout": "Reading the plan.\nRan out of time."}}
+                "critique": {
+                    "output": {"stdout": "Reading the plan.\nRan out of time."}
+                }
             },
         }
         lines = run(tmp_path, state).splitlines()
@@ -107,3 +109,64 @@ class TestNestedVerdicts:
             f"prep.design.critique -> {extension}",
             "coverage: critique full (extension)",
         ]
+
+
+class TestReviewCoverage:
+    REPORT = (
+        "STATUS: DONE | SPEC_DIR: /repo/specs/001-x | REVIEW: fallback | REASON: n/a"
+    )
+
+    def coverage(self, project: Path) -> str:
+        state = {
+            "status": "completed",
+            "step_results": {"report": {"output": {"stdout": self.REPORT}}},
+        }
+        write(project / ".specify/workflows/runs/r1/state.json", json.dumps(state))
+        output = subprocess.run(
+            [sys.executable, str(SCRIPT)],
+            cwd=project,
+            env={"HOME": str(project / "home"), "PATH": "/usr/bin:/bin"},
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout
+        return next(
+            line for line in output.splitlines() if line.startswith("coverage: review")
+        )
+
+    def test_says_the_plugin_did_not_run_when_settings_enable_it(self, tmp_path):
+        write(
+            tmp_path / ".claude/settings.json",
+            json.dumps(
+                {"enabledPlugins": {"pr-review-toolkit@claude-plugins-official": True}}
+            ),
+        )
+        assert "the review plugin is installed but did not run" in self.coverage(
+            tmp_path
+        )
+
+    def test_gives_the_install_command_when_no_settings_enable_it(self, tmp_path):
+        assert "/plugin install pr-review-toolkit" in self.coverage(tmp_path)
+
+    def test_gives_the_install_command_when_a_local_file_disables_it(self, tmp_path):
+        plugin = "pr-review-toolkit@claude-plugins-official"
+        write(
+            tmp_path / ".claude/settings.json",
+            json.dumps({"enabledPlugins": {plugin: True}}),
+        )
+        write(
+            tmp_path / ".claude/settings.local.json",
+            json.dumps({"enabledPlugins": {plugin: False}}),
+        )
+        assert "/plugin install pr-review-toolkit" in self.coverage(tmp_path)
+
+    def test_names_the_agent_instead_of_the_plugin_when_it_is_not_claude(
+        self, tmp_path
+    ):
+        write(
+            tmp_path / ".specify/integration.json",
+            json.dumps({"integration": "codex", "default_integration": "codex"}),
+        )
+        line = self.coverage(tmp_path)
+        assert "with codex, the review runs in this mode" in line
+        assert "/plugin install" not in line

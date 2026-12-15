@@ -4,6 +4,7 @@ argument-hint: "specs/###-feature-name [--spec-only|--plan-only|--tasks-only] <g
 scripts:
   sh: ../../scripts/bash/check-prerequisites.sh --json --paths-only --include-tasks
   ps: ../../scripts/powershell/check-prerequisites.ps1 -Json -PathsOnly -IncludeTasks
+  py: ../../scripts/python/check_prerequisites.py --json --paths-only --include-tasks
 ---
 Act as the **Chief Software Architect** and **Implementation Auditor**.
 A feature implementation has landed, but "artifact drift" has been discovered (e.g., missing routes, updated behavior, or unlinked UI). Your goal is to **reconcile** this drift by surgically amending the feature's own specification, plan, and task artifacts.
@@ -162,10 +163,11 @@ Amend only the sections an approved item reaches, using the section names of the
   If a revision note with the same `[Sync: SYNC_SLUG]` already exists, update that note (date, reason, approved items, touched entries) instead of adding another.
 
 ### 4.2 Update Plan (`plan.md`)
-- **Routing & Navigation**: Add any missing routes, endpoints, or UI wiring details.
-- **Integration Contracts**: Update API schemas, request/response headers, or payloads.
-- **Testing Strategy**: Ensure the strategy covers the newly identified gaps.
-- **Revision Note**: Append a revision note (same format as spec.md) if plan sections were modified.
+Amend only the sections an approved item reaches, using the section names of the Spec Kit plan template. Do not add a section that the template does not have:
+- **Technical Context**: Amend the dependencies, storage, testing tools, or constraints that the drift changed.
+- **Project Structure**: Add the files and directories that the shipped code added, such as a route, a component or a test file, under the existing source tree.
+- **Contracts and data model**: When the plan points to `contracts/` or `data-model.md`, amend the API schemas, headers, payloads, or entities there, and keep the plan's pointer to them.
+- **Revision Note**: Add a revision note (same format as spec.md) under the `## Revisions` heading of `plan.md` if plan sections were modified.
 
 ### 4.3 Update Tasks (`tasks.md`)
 This is the most critical step. Create remediation tasks to close the drift.
@@ -180,7 +182,7 @@ Where `[P]` keeps its core spec-kit meaning — the task can run in parallel (di
 **Rules for Tasks**:
 1. **Increment IDs**: Find the highest task ID in `tasks.md`, where a task ID is `T` followed by one or more digits (`T045`, `T1000`). Start new tasks from `max + 1`, written with the same number of digits as the existing IDs (at least three). If `tasks.md` has no existing task ID (e.g. it was just created above), start at `T001`. Never reuse or renumber.
 2. **Phase Placement**: Place new tasks under the relevant existing `## Phase <N>: <title>` block (e.g., `## Phase 3: User Story 1 - Settings Dashboard`). If no phase fits, append a new `## Phase <max+1>: Remediation — Gap Report` block at the end, where `<max>` is the highest existing phase number. Never introduce non-`## Phase` headings for tasks — downstream fan-out only processes `## Phase <N>:` blocks, so anything else is skipped.
-3. **Exact Paths**: Every task MUST include an exact file path where the change is needed.
+3. **Exact Paths**: Every task MUST include an exact file path where the change is needed. Take it from the gap report, the plan's Project Structure, or the files that exist in the repository. When none of them gives the path, do not invent one: ask for it in Step 2, or, when Step 2 is over, write the task with the directory that the plan names and list the missing path under Outstanding Decisions.
 4. **Mandatory Integration Test**: If an approved item is a **Wiring & Navigation** gap, you MUST add a task for an Integration Test to verify it. When the scope flags exclude `tasks.md`, write no task: name the missing integration test under Outstanding Decisions in the Sync Impact Report instead.
 5. **Re-runs**: For each approved item, look for a task that already carries `[Sync: SYNC_SLUG]` and covers it. An open task (`- [ ]`) is updated in place and keeps its ID. A completed task (`- [x]`) is left unchanged and reported. Only items without such a task get new IDs.
 
@@ -193,6 +195,9 @@ Output the final report:
 ```markdown
 # Sync Impact Report
 
+Feature reconciled: [the feature directory given as the first argument]
+Feature active before the run: [the feature directory that `.specify/feature.json` or the prerequisite script reported, or "same"]
+
 ## Changed Files
 | File (absolute path) | Change Summary |
 |----------------------|----------------|
@@ -201,10 +206,10 @@ Output the final report:
 | `/absolute/path/to/tasks.md` | Added [N] remediation tasks |
 
 ## New Remediation Tasks
-[List the new tasks added in the Step 4.3 line format, e.g.]
-- `T045` [P] [Sync: settings-sidebar-route] Add sidebar link in `src/components/Sidebar.tsx`
-- `T046` [Sync: settings-sidebar-route] Update router in `src/router/index.ts`
-- `T047` [Sync: settings-sidebar-route] Integration test: navigate to Settings in `tests/integration/navigation.test.ts`
+[List the new tasks exactly as written in `tasks.md`, in the Step 4.3 line format, e.g.]
+- [ ] T045 [P] [Sync: settings-sidebar-route] Add sidebar link in src/components/Sidebar.tsx
+- [ ] T046 [Sync: settings-sidebar-route] Update router in src/router/index.ts
+- [ ] T047 [Sync: settings-sidebar-route] Integration test: navigate to Settings in tests/integration/navigation.test.ts
 [T046 and T047 omit `[P]` — the router change and its integration test depend on the wiring above them.]
 
 ## Outstanding Decisions
@@ -230,4 +235,4 @@ For every run:
 For each artifact the scope flags select (all three when no flag is given):
 - `spec.md` and `plan.md` surgically updated where an approved item reaches them.
 - `tasks.md` updated with incremented `T###` IDs and exact file paths, and an integration test task for each approved wiring gap.
-- Revision note added to each artifact that was edited.
+- Revision note added to `spec.md` and `plan.md` when they were edited. In `tasks.md`, the `[Sync: SYNC_SLUG]` tag of each task is the record of the run.

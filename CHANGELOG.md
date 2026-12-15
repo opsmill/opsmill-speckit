@@ -13,6 +13,107 @@ Before 1.5.0 there were no bundles: each tag released the extension at the
 tag's version, and the presets shared one collection version, 1.0.0 in
 `v1.1.0`, 1.1.0 in `v1.2.0` and 1.2.0 in `v1.4.0`.
 
+## [1.5.3] - 2026-12-15
+
+Fixes from the second review of the upgrade of five OpsMill repositories to
+1.5.2.
+
+| Bundle or component | Kind | Version | Source |
+|---|---|---|---|
+| `opsmill-sdd` | bundle | 1.0.3 | opsmill-speckit |
+| `opsmill-jira` | bundle, includes `opsmill-sdd` | 1.0.3 | opsmill-speckit |
+| `opsmill` | extension | 1.5.3 | opsmill-speckit |
+| `critique-opsmill` | preset | 1.5.1 | opsmill-speckit |
+| `jira-branch` | preset | 1.5.1 | opsmill-speckit |
+| `reconcile-opsmill` | preset | 1.5.2 | opsmill-speckit |
+| `taskstoissues-jira` | preset | 1.5.2 | opsmill-speckit |
+| `opsmill-prep` | workflow, in `opsmill-sdd` | 1.0.3 | opsmill-speckit |
+| `opsmill-implement` | workflow, in `opsmill-sdd` | 1.0.3 | opsmill-speckit |
+| `opsmill-auto` | workflow, in `opsmill-sdd` | 1.0.2 | opsmill-speckit |
+| `checkpoint` | extension | 1.0.0 | [aaronrsun/spec-kit-checkpoint](https://github.com/aaronrsun/spec-kit-checkpoint/releases/tag/v1.0.0) |
+| `critique` | extension | 1.0.0 | [arunt14/spec-kit-critique](https://github.com/arunt14/spec-kit-critique/releases/tag/v1.0.0) |
+| `reconcile` | extension | 1.3.1 | [stn1slv/spec-kit-reconcile](https://github.com/stn1slv/spec-kit-reconcile/releases/tag/v1.3.1) |
+| `git` | extension, in `opsmill-jira` | 1.0.1 | ships with Spec Kit |
+
+### opsmill-prep 1.0.3
+
+#### Fixed
+- An alignment phase that printed a verdict without writing
+  `alignment-check.md` let the spec pass as ready. The workflow now stops with
+  a `BLOCKED:` reason.
+- The check steps stop with a `BLOCKED:` reason when the commit taken before
+  their phase cannot be read, instead of letting the phase pass.
+
+#### Changed
+- Lists `codex` among the integrations that the workflow runs with.
+
+### opsmill-implement 1.0.3
+
+#### Fixed
+- A chunk phase that failed left the ledger uncommitted, so the next run
+  stopped on the uncommitted changes, and discarding them lost the base
+  commit. The ledger is committed before the first agent phase.
+
+#### Changed
+- Lists `codex` among the integrations that the workflow runs with.
+
+### opsmill-auto 1.0.2
+
+#### Changed
+- Lists `codex` among the integrations that the workflow runs with.
+
+### opsmill 1.5.3
+
+#### Fixed
+- The implementation report lists the tests without evidence next to the
+  unticked tasks, and keeps the test rows of an earlier review when a run
+  picks up an unfinished one.
+- The permission example names the git commands that the phases run instead
+  of every git command, and leaves out `git push`.
+- The end of `/speckit.opsmill.auto` names stopped runs by their status and
+  stop line, and `/speckit.opsmill.implement` puts a reduced review coverage
+  line first in its summary.
+- The workflow result says that the review plugin did not run when Claude
+  Code settings enable it, instead of telling to install it.
+- prep and auto list a missing `alignment-check.md` among the `BLOCKED:`
+  causes.
+- The Codex hook reroutes a Spec Kit script called with a leading `./`.
+- With an agent other than Claude, the review coverage line names the agent
+  instead of telling to install the Claude Code review plugin.
+- The workflow result follows the precedence of the Claude Code settings when
+  it checks whether the review plugin is enabled.
+
+### reconcile-opsmill 1.5.2
+
+#### Fixed
+- Plan edits target the sections of the Spec Kit plan template, and add no
+  section that the template does not have.
+- A task path comes from the gap report, the plan or the repository; when
+  none gives it, the command asks for it or reports it instead of inventing
+  one.
+- The Sync Impact Report lists the tasks in the `tasks.md` format and names
+  both the reconciled feature and the feature active before the run.
+  Revision notes go to `spec.md` and `plan.md`; in `tasks.md`, the
+  `[Sync: <slug>]` tag is the record of the run.
+- The command has the Python script variant.
+- The README lists the `handoffs` among the differences from the extension.
+
+### taskstoissues-jira 1.5.2
+
+#### Fixed
+- The command stops before any Atlassian call when `.specify/extensions.yml`
+  cannot be read.
+- A phase's `P<N>` priority is kept as a label of its Jira issue.
+- Dependencies on checked tasks still link their phases.
+
+### opsmill-sdd 1.0.3, opsmill-jira 1.0.3
+
+#### Changed
+- `opsmill-sdd` pins `opsmill` 1.5.3, `reconcile-opsmill` 1.5.2, and
+  `opsmill-prep` and `opsmill-implement` 1.0.3, and `opsmill-auto` 1.0.2.
+  `opsmill-jira` pins
+  `opsmill-sdd` 1.0.3 and `taskstoissues-jira` 1.5.2.
+
 ## [1.5.2] - 2026-12-14
 
 Fixes of the workflows, the commands and the presets, found in review of the

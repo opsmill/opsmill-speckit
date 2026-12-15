@@ -2,7 +2,7 @@ schema_version: "1.0"
 workflow:
   id: "opsmill-implement"
   name: "OpsMill implementation"
-  version: "1.0.2"
+  version: "1.0.3"
   author: "opsmill"
   description: "Implements the tasks of a spec directory chunk by chunk, reviews the result, then writes a report. Each phase is one step, and the workflow sets when the chunk step is repeated and how often."
 
@@ -11,6 +11,7 @@ requires:
   integrations:
     any:
       - "claude"
+      - "codex"
 
 inputs:
   spec_dir:
@@ -61,7 +62,9 @@ steps:
   # The ledger outlives a run that does not end DONE: the report phase deletes
   # it only then. It starts with the base commit, which the next run reads.
   # When the recorded base commit is no longer an ancestor of HEAD, for example
-  # after a rebase, the ledger takes the base commit of this run.
+  # after a rebase, the ledger takes the base commit of this run. The ledger is
+  # committed before the first agent phase, so that a phase that fails and
+  # leaves changes behind does not take the base commit with them.
   - id: ledger
     type: shell
     env:
@@ -71,7 +74,8 @@ steps:
       l="$SPEC_DIR/opsmill-implement-ledger.md";
       if grep -q '^Base commit: ' "$l" 2>/dev/null;
       then sed -i.bak "s/^Base commit: .*/Base commit: $BASE/" "$l" && rm -f "$l.bak";
-      else printf '# Implementation ledger\n\nBase commit: %s\n' "$BASE" > "$l"; fi
+      else printf '# Implementation ledger\n\nBase commit: %s\n' "$BASE" > "$l"; fi;
+      git add -A && (git diff --cached --quiet || git commit -q -m 'implement: record the base commit in the ledger')
 
   # One chunk of tasks.md per pass, each in its own agent process. The pass is
   # repeated while tasks.md has unticked tasks and the last chunk ticked at

@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-14T22:10:41Z",
+  "updated_at": "2026-12-15T14:03:01Z",
   "catalog_url": "https://raw.githubusercontent.com/opsmill/opsmill-speckit/main/catalog/preset-catalog.json",
   "presets": {
     "critique-opsmill": {
@@ -80,13 +80,13 @@
     "reconcile-opsmill": {
       "id": "reconcile-opsmill",
       "name": "Reconcile (OpsMill)",
-      "version": "1.5.1",
+      "version": "1.5.2",
       "description": "Override speckit.reconcile.run (stn1slv/spec-kit-reconcile extension) with the OpsMill-maintained command body.",
       "author": "opsmill",
       "repository": "https://github.com/opsmill/opsmill-speckit",
       "license": "MIT",
-      "download_url": "https://github.com/opsmill/opsmill-speckit/releases/download/v1.5.2/reconcile-opsmill-1.5.1.zip",
-      "sha256": "0b1da7201d959d1ebbf39545734ee2571f0b6e90b859475577a18f66293f0124",
+      "download_url": "https://github.com/opsmill/opsmill-speckit/releases/download/v1.5.3/reconcile-opsmill-1.5.2.zip",
+      "sha256": "3d0d369d19d8f6c18c28e54753618f4248be77540b5e2fccf954ac31106866d6",
       "requires": {
         "speckit_version": ">=1.2.4"
       },
@@ -112,19 +112,30 @@
             "commands": 1,
             "templates": 0
           }
+        },
+        "1.5.1": {
+          "download_url": "https://github.com/opsmill/opsmill-speckit/releases/download/v1.5.2/reconcile-opsmill-1.5.1.zip",
+          "sha256": "0b1da7201d959d1ebbf39545734ee2571f0b6e90b859475577a18f66293f0124",
+          "requires": {
+            "speckit_version": ">=1.2.4"
+          },
+          "provides": {
+            "commands": 1,
+            "templates": 0
+          }
         }
       }
     },
     "taskstoissues-jira": {
       "id": "taskstoissues-jira",
       "name": "Tasks-to-Issues (Jira)",
-      "version": "1.5.1",
+      "version": "1.5.2",
       "description": "Override speckit.taskstoissues to fan tasks.md out into Jira issues under a single Epic (one issue per phase) via the Atlassian MCP.",
       "author": "opsmill",
       "repository": "https://github.com/opsmill/opsmill-speckit",
       "license": "Apache-2.0",
-      "download_url": "https://github.com/opsmill/opsmill-speckit/releases/download/v1.5.2/taskstoissues-jira-1.5.1.zip",
-      "sha256": "3d69cf2a4737deeaf26c5bab6cf54e814ac327afc60165d9420040cec9d42c79",
+      "download_url": "https://github.com/opsmill/opsmill-speckit/releases/download/v1.5.3/taskstoissues-jira-1.5.2.zip",
+      "sha256": "4c949f5ad0e3ea5b4a26b1df4646c48c32b70ddf1259c46c8062276635d0c0b1",
       "requires": {
         "speckit_version": ">=1.2.4"
       },
@@ -143,6 +154,17 @@
         "1.5.0": {
           "download_url": "https://github.com/opsmill/opsmill-speckit/releases/download/v1.5.0/taskstoissues-jira-1.5.0.zip",
           "sha256": "6d1cfb1489fdf5ff8c59a000f492c94e722a7ba72ddb6fdadcfdac8619216653",
+          "requires": {
+            "speckit_version": ">=1.2.4"
+          },
+          "provides": {
+            "commands": 1,
+            "templates": 0
+          }
+        },
+        "1.5.1": {
+          "download_url": "https://github.com/opsmill/opsmill-speckit/releases/download/v1.5.2/taskstoissues-jira-1.5.1.zip",
+          "sha256": "3d69cf2a4737deeaf26c5bab6cf54e814ac327afc60165d9420040cec9d42c79",
           "requires": {
             "speckit_version": ">=1.2.4"
           },
