@@ -289,9 +289,9 @@ Claude Code can only use the tools it is allowed beforehand:
   and accept the trust dialog.
 - Instead, pass the tools for one run in
   `SPECKIT_INTEGRATION_CLAUDE_EXTRA_ARGS`, for example
-  `--allowedTools Read Edit Write Glob Grep Skill Task TodoWrite 'Bash(git:*)'`.
-  The steps run `git` commands, and `implement` commits with `git add` and
-  `git commit`.
+  `--allowedTools Read Edit Write Glob Grep Skill Task TodoWrite 'Bash(git add:*)' 'Bash(git commit:*)' 'Bash(git rm:*)' 'Bash(git status:*)' 'Bash(git diff:*)' 'Bash(git log:*)' 'Bash(git show:*)' 'Bash(git rev-parse:*)' 'Bash(git restore:*)' 'Bash(git clean:*)' 'Bash(git checkout:*)'`.
+  These are the git commands that the phases run; `git checkout` is needed
+  only with the `jira-branch` preset. No phase needs `git push`.
 - A hook that rewrites shell commands before Claude Code checks them changes
   what to allow. With the rtk hook, `git status` runs as `rtk git status`, so
   also allow `'Bash(rtk:*)'`.
