@@ -1,0 +1,25 @@
+catalog/bundle-catalog.json
+  s_1f6dfe11dae3e2::t_a418c6b637806a 3,9,15-16,55-68,75,81-82,121-134
+catalog/extension-catalog.json
+  s_1f6dfe11dae3e2::t_99963b8d556da5 3,54,59-60,102-112
+catalog/preset-catalog.json
+  s_1f6dfe11dae3e2::t_dd741f937112b0 3,83,88-89,115-125,132,137-138,164-174
+catalog/workflow-catalog.json
+  s_1f6dfe11dae3e2::t_0a28ad7f0715f6 3,41,45-46,79-90,97,101-102,135-146
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "029c1f72a40b8ebd33f0696778f397eff4228120",
+  "prompts": {},
+  "sessions": {
+    "s_1f6dfe11dae3e2": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "01838f4f-e770-4418-b399-a6f4888cdbe4",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Pol Michel <polmichel29@gmail.com>"
+    }
+  }
+}
