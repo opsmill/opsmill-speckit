@@ -1,0 +1,21 @@
+.github/scripts/tests/workflow_result/test_workflow_result.py
+  s_1f6dfe11dae3e2::t_dcb86150fad85a 58-60,112-149
+scripts/python/workflow_result.py
+  s_1f6dfe11dae3e2::t_4ca7f554253a41 55,58-77,81-83,224
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a256a74015f482df40a0b16288ebb8a6f13752fe",
+  "prompts": {},
+  "sessions": {
+    "s_1f6dfe11dae3e2": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "01838f4f-e770-4418-b399-a6f4888cdbe4",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Pol Michel <polmichel29@gmail.com>"
+    }
+  }
+}
