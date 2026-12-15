@@ -48,6 +48,8 @@ def route(repo: Path, command: str, cwd: Path | None = None, tool_name: str = "B
     [
         ".specify/scripts/bash/setup-plan.sh --json",
         "bash .specify/scripts/bash/setup-tasks.sh --json",
+        "./.specify/scripts/bash/setup-plan.sh --json",
+        "bash ./.specify/scripts/bash/setup-tasks.sh --json",
         ".specify/scripts/bash/resolve-template.sh constitution-template --json",
         ".specify/scripts/bash/create-new-feature.sh --json --short-name x",
         "'.specify/scripts/bash/setup-plan.sh' --json",
