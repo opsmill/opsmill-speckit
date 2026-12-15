@@ -190,7 +190,10 @@ steps:
               ALIGNMENT: "{{ steps.align.output.stdout }}"
             run: >-
               printf '%s\n' "$ALIGNMENT" | grep -Eq 'ALIGNMENT: (ALIGNED|MINOR_DRIFT|SIGNIFICANT_DRIFT|UNREACHABLE|SKIPPED)'
-              || { echo 'BLOCKED: the alignment phase printed no ALIGNMENT line. The output of that phase says why' >&2; exit 1; }
+              || { echo 'BLOCKED: the alignment phase printed no ALIGNMENT line. The output of that phase says why' >&2; exit 1; };
+              d=$(python3 -c "import json, os; print(os.path.relpath(os.path.realpath(json.load(open('.specify/feature.json'))['feature_directory'])), end='')" 2>/dev/null);
+              [ -n "$d" ] && [ -f "$d/alignment-check.md" ] && git cat-file -e '{{ steps.before_tasks.output.stdout }}' 2>/dev/null && ! git diff --quiet '{{ steps.before_tasks.output.stdout }}' HEAD -- "$d/alignment-check.md"
+              || { echo 'BLOCKED: the alignment phase wrote no alignment-check.md in this run. The output of that phase says why' >&2; exit 1; }
 
   # The run stops here, with an error, when the spec is not safe to implement.
   - id: design-rejected
