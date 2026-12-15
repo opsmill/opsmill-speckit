@@ -52,13 +52,36 @@ REDUCED = {
 # The critique phase reports `fallback` or `none` also when the extension is
 # installed but could not run, for example because Claude Code refused a tool.
 NOT_RUN = (
-    "the {gate} extension is installed but did not run; "
+    "the {gate} {kind} is installed but did not run; "
     "the output of the {gate} phase says why, often a tool that Claude Code refused"
+)
+KINDS = {"critique": "extension", "review": "plugin"}
+REVIEW_PLUGIN = "pr-review-toolkit@"
+# The Claude Code settings that can enable a plugin, from the most local.
+SETTINGS = (
+    Path(".claude/settings.local.json"),
+    Path(".claude/settings.json"),
+    Path.home() / ".claude" / "settings.json",
 )
 
 
+def plugin_enabled(prefix: str) -> bool:
+    """Whether the most local Claude Code settings file that names the plugin enables it."""
+    for path in SETTINGS:
+        try:
+            enabled = json.loads(path.read_text()).get("enabledPlugins") or {}
+        except (OSError, ValueError, AttributeError):
+            continue
+        values = [on for name, on in enabled.items() if name.startswith(prefix)]
+        if values:
+            return bool(values[0])
+    return False
+
+
 def installed(gate: str) -> bool:
-    """Whether the extension of a quality gate is installed in the project."""
+    """Whether the extension or plugin of a quality gate is installed."""
+    if gate == "review":
+        return plugin_enabled(REVIEW_PLUGIN)
     if gate != "critique":
         return False
     registry = Path(".specify/extensions/.registry")
@@ -199,7 +222,7 @@ def coverage(lines: list[str]) -> list[str]:
         else:
             reduced = REDUCED.get(mode, f"REDUCED ({mode})").format(gate=gate)
             if installed(gate):
-                remedy = NOT_RUN.format(gate=gate)
+                remedy = NOT_RUN.format(gate=gate, kind=KINDS[gate])
             report.append(f"coverage: {gate} {reduced}; {remedy}")
     return report
 
