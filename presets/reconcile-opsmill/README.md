@@ -9,7 +9,7 @@ The preset exists so OpsMill can adapt the command body to its repo structure wi
 - **OpsMill compliance gate** — the CRITICAL-conflict check loads MUSTs from `dev/guidelines/` and decisions from `dev/adr/` in addition to `.specify/memory/constitution.md`.
 - **Jira-aware Next Step** — when `dev/jira.yml` exists, the Sync Impact Report notes the remediation tasks have no Jira issue yet and warns against wholesale re-runs of `/speckit.taskstoissues`.
 
-### Differences from the extension's current command
+## Differences from the extension's current command
 
 The body does not follow later releases of the extension. It shares their argument order (feature directory, scope flags, gap report), the approval question asked before any edit, and the `[Sync: <slug>]` tags that let a re-run update its own tasks. It does not carry these later extension rules:
 
@@ -17,6 +17,7 @@ The body does not follow later releases of the extension. It shares their argume
 - the flow-forward check that writes nothing when the constitution makes completed artifacts immutable
 - the handling of entries that other commands marked `CANCELLED`, `RETIRED`, `SUPERSEDED` or `**Bugfix**:`
 - the routing to `/speckit.converge` and `/speckit.archive.run` in the Next Step
+- the `handoffs` buttons (Implement Remediation, Review Plan, Check Convergence), which agents that show handoffs offer after the run; the Next Step section names the follow-up commands instead
 - scope flags at the end of the gap report, and remediation tasks that are never marked `[P]` and go under `## Remediation: Gaps` when no phase fits
 
 ## Install
