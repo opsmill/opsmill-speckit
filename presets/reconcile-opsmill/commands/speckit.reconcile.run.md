@@ -4,6 +4,7 @@ argument-hint: "specs/###-feature-name [--spec-only|--plan-only|--tasks-only] <g
 scripts:
   sh: ../../scripts/bash/check-prerequisites.sh --json --paths-only --include-tasks
   ps: ../../scripts/powershell/check-prerequisites.ps1 -Json -PathsOnly -IncludeTasks
+  py: ../../scripts/python/check_prerequisites.py --json --paths-only --include-tasks
 ---
 Act as the **Chief Software Architect** and **Implementation Auditor**.
 A feature implementation has landed, but "artifact drift" has been discovered (e.g., missing routes, updated behavior, or unlinked UI). Your goal is to **reconcile** this drift by surgically amending the feature's own specification, plan, and task artifacts.
