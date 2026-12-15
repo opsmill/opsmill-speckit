@@ -115,10 +115,10 @@ The Atlassian calls below go through the Atlassian MCP server. Its tools are nam
    - `projectKey` from `default_project_key`.
    - `issueType` from `default_issue_type`.
    - `assignee`: the accountId resolved in step 5, as a string.
-   - `labels`: `labels_default` (from `dev/jira.yml`) + `US<story>` if the phase has a `story` value.
+   - `labels`: `labels_default` (from `dev/jira.yml`) + `US<story>` if the phase has a `story` value + `P<N>` if its header carries a priority tag.
    - `summary` = `phase_title` from step 7, with spec-kit-internal taxonomy tags stripped:
      - `US<N>` tags — already captured as a `US<N>` label below.
-     - `P<N>` tags — already captured by the `Blocks` links in step 9.
+     - `P<N>` tags — already captured as a `P<N>` label above.
      - Bracketed `[…]` decorations carrying the same data (`[P]`, `[US<N>]`).
 
      **Keep** meaningful tier markers (`MVP`, `Beta`, `Alpha`, etc.) and the descriptive feature text. Drop surrounding parentheses if their only remaining content is itself dropped (e.g. `(P1 MVP)` → `MVP`, but `(Beta)` stays as `(Beta)`).
