@@ -1,0 +1,21 @@
+.github/scripts/tests/hooks/test_route_codex.py
+  s_1f6dfe11dae3e2::t_91b750611d76c7 51-52
+scripts/python/route_codex.py
+  s_1f6dfe11dae3e2::t_d61f23cbf56a14 24
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e04482d176f8ed0d2b804c26251af4893e121e7b",
+  "prompts": {},
+  "sessions": {
+    "s_1f6dfe11dae3e2": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "01838f4f-e770-4418-b399-a6f4888cdbe4",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Pol Michel <polmichel29@gmail.com>"
+    }
+  }
+}
