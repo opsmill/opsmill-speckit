@@ -42,12 +42,21 @@ def test_a_base_commit_rebased_away_is_replaced_in_the_ledger(tmp_path):
     stale = git(repo, "rev-parse", "HEAD")
     git(repo, "checkout", "-q", "-")
     git(repo, "commit", "-q", "--allow-empty", "-m", "after the rebase")
-    write(repo / LEDGER, f"# Implementation ledger\n\nBase commit: {stale}\n\n## Chunk 1\n")
+    write(
+        repo / LEDGER,
+        f"# Implementation ledger\n\nBase commit: {stale}\n\n## Chunk 1\n",
+    )
 
+    head = git(repo, "rev-parse", "HEAD")
     base = run_step(repo, "base")
     run_step(repo, "ledger", BASE=base)
 
-    assert base == git(repo, "rev-parse", "HEAD")
+    assert base == head
     assert (repo / LEDGER).read_text() == (
         f"# Implementation ledger\n\nBase commit: {base}\n\n## Chunk 1\n"
+    )
+    assert git(repo, "status", "--porcelain") == ""
+    assert (
+        git(repo, "log", "-1", "--format=%s")
+        == "implement: record the base commit in the ledger"
     )
